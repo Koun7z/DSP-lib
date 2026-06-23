@@ -1,6 +1,7 @@
 #include "test_registry.h"
 
 #include "DSP_Quaternion.h"
+#include "DSP_Constants.h"
 
 START_TEST(multiplication_test)
 {
@@ -20,7 +21,24 @@ START_TEST(multiplication_test)
     ck_assert_float_eq_tol(result.k, 24.0f, 1e-6f);
 }
 
+START_TEST(vector_rotation_test)
+{
+    DSP_Quaternion_f32 q1 = {
+        {cosf(45.0f * DEG_TO_RAD_F32), 0.0f, 0.0f, cosf(45.0f * DEG_TO_RAD_F32)}
+    };
+    DSP_QT_Normalize_f32(&q1, &q1);
+
+    float v[3] = {1.0f, 0.0f, 0.0f};
+    float y[3];
+
+    DSP_QT_RotateVector_f32(y, v, &q1);
+    ck_assert_float_eq_tol(y[0], 0.0f, 1e-6f);
+    ck_assert_float_eq_tol(y[1], 1.0f, 1e-6f);
+    ck_assert_float_eq_tol(y[2], 0.0f, 1e-6f);
+}
+
 __attribute__((constructor)) void register_quaternion_suite(void)
 {
     tr_add_test("Quaternion", "core", multiplication_test);
+    tr_add_test("Quaternion", "core", vector_rotation_test);
 }

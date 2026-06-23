@@ -10,42 +10,55 @@ void DSP_Matrix_Multiply_f64(double* __restrict result,
                              const double* B,
                              size_t colsB)
 {
+    memset(result, 0.0, rowsA * colsB * sizeof(double));
+
     for(size_t i = 0; i < rowsA; i++)
     {
-        for(size_t j = 0; j < colsB; j++)
+        for(size_t k = 0; k < colsA; k++)
         {
-            double sum = 0.0;
-
-            for(size_t k = 0; k < colsA; k++)
+            for(size_t j = 0; j < colsB; j++)
             {
-                sum += A[i * colsA + k] * B[k * colsB + j];
+                result[i * colsB + j] += A[i * colsA + k] * B[k * colsB + j];
             }
-
-            result[i * colsB + j] = sum;
         }
     }
 }
 
 void DSP_Matrix_SandwichMultiply_f64(double* __restrict result, const double* A, const double* B, size_t M, size_t N)
 {
+    memset(result, 0, M * M * sizeof(double));
+
+#define KB 4
+
     for(size_t i = 0; i < M; i++)
     {
-        for(size_t j = 0; j < M; j++)
+        const double* Ai = &A[i * N];
+
+        for(size_t kk = 0; kk < N; kk += KB)
         {
-            double sum_ij = 0.0;
+            double AB[KB] = {0};
 
-            for(size_t k = 0; k < N; k++)
+            for(size_t t = 0; t < N; t++)
             {
-                double AB_ik = 0.0;
-                for(size_t t = 0; t < N; t++)
-                {
-                    AB_ik += A[i * N + t] * B[t * N + k];
-                }
+                double a_it      = Ai[t];
+                const double* Bt = &B[t * N + kk];
 
-                sum_ij += AB_ik * A[j * N + k];
+                for(size_t u = 0; u < KB && (kk + u) < N; u++)
+                {
+                    AB[u] += a_it * Bt[u];
+                }
             }
 
-            result[i * M + j] = sum_ij;
+            for(size_t j = 0; j < M; j++)
+            {
+                double* rij      = &result[i * M + j];
+                const double* Aj = &A[j * N + kk];
+
+                for(size_t u = 0; u < KB && (kk + u) < N; u++)
+                {
+                    *rij += AB[u] * Aj[u];
+                }
+            }
         }
     }
 }

@@ -54,7 +54,6 @@ static inline void dsp_bench_init(void)
 
 #endif
 
-
 #define DSP_BENCH_GET_RUNTIME_US(__f__, __avg_over_n__)                                                            \
     do                                                                                                             \
     {                                                                                                              \

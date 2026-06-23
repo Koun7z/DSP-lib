@@ -44,14 +44,13 @@ void DSP_QT_RotateVector_f64(double* dst, const double* v, const DSP_Quaternion_
     const double j = q->j;
     const double k = q->k;
 
-    const double rr = r * r;
-    const double ii = i * i;
-    const double jj = j * j;
-    const double kk = k * k;
+    const double c1 = j * z - k * y + r * x;
+    const double c2 = k * x - i * z + r * y;
+    const double c3 = i * y - j * x + r * z;
 
-    dst[0] = x * ii + 2.0 * y * i * j + 2.0 * z * i * k - x * jj + 2.0 * z * j * r - x * kk - 2.0 * y * k * r + x * rr;
-    dst[1] = -y * ii + 2.0 * x * i * j - 2.0 * z * i * r + y * jj + 2.0 * z * j * k - y * kk + 2 * x * k * r + y * rr;
-    dst[2] = -z * ii + 2.0 * x * i * k + 2 * y * i * r - z * jj + 2.0 * y * j * k - 2 * x * j * r + z * kk + z * rr;
+    dst[0] = x + 2.0 * (j * c3 - k * c2);
+    dst[1] = y + 2.0 * (k * c1 - i * c3);
+    dst[2] = z + 2.0 * (i * c2 - j * c1);
 }
 
 void DSP_QT_RotateVectorInv_f64(double* dst, const double* v, const DSP_Quaternion_f64* q)
@@ -65,14 +64,13 @@ void DSP_QT_RotateVectorInv_f64(double* dst, const double* v, const DSP_Quaterni
     const double j = -q->j;
     const double k = -q->k;
 
-    const double rr = r * r;
-    const double ii = i * i;
-    const double jj = j * j;
-    const double kk = k * k;
+    const double c1 = j * z - k * y + r * x;
+    const double c2 = k * x - i * z + r * y;
+    const double c3 = i * y - j * x + r * z;
 
-    dst[0] = x * ii + 2.0 * y * i * j + 2.0 * z * i * k - x * jj + 2.0 * z * j * r - x * kk - 2.0 * y * k * r + x * rr;
-    dst[1] = -y * ii + 2.0 * x * i * j - 2.0 * z * i * r + y * jj + 2.0 * z * j * k - y * kk + 2 * x * k * r + y * rr;
-    dst[2] = -z * ii + 2.0 * x * i * k + 2 * y * i * r - z * jj + 2.0 * y * j * k - 2 * x * j * r + z * kk + z * rr;
+    dst[0] = x + 2.0 * (j * c3 - k * c2);
+    dst[1] = y + 2.0 * (k * c1 - i * c3);
+    dst[2] = z + 2.0 * (i * c2 - j * c1);
 }
 
 void DSP_QT_EulerAngles_f64(double* eulerAngles, const DSP_Quaternion_f64* q)

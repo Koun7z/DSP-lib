@@ -7,10 +7,17 @@ pkg_check_modules(CHECK REQUIRED check)
 
 find_package(Threads REQUIRED)
 
-target_compile_options(DSP-lib PRIVATE
+set(DSP_LIB_OPTS
     -Wall -Wextra -fdiagnostics-color=always
     $<$<CONFIG:Debug>:-O0 -g>
-    $<$<CONFIG:Release>:-O3>
+    $<$<CONFIG:Release>:-O3 -DNDEBUG >)
+
+target_compile_options(DSP-lib PRIVATE
+    ${DSP_LIB_OPTS}
+)
+
+target_link_options(DSP-lib PRIVATE
+    ${DSP_LIB_OPTS}
 )
 
 function(add_dsp_test TEST_NAME)
@@ -35,7 +42,7 @@ function(add_dsp_test TEST_NAME)
 
     target_compile_options(${TEST_NAME} PRIVATE
         $<$<CONFIG:Debug>:-O0 -g>
-        $<$<CONFIG:Release>:-O3>
+        $<$<CONFIG:Release>:-O3 -DNDEBUG >
     )
 
     target_link_libraries(${TEST_NAME} PRIVATE

@@ -1,6 +1,5 @@
 #include "DSP_AHRS_Madgwick.h"
 
-#include "DSP_Matrix.h"
 #include "DSP_Vector.h"
 
 #include "DSP_Assert.h"
@@ -77,18 +76,18 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     //     0.0f, -4*x, -4*y,  0.0f
     // };
 
-    // const float J_gT[4 * 3] = {
-    //     -2*q_j,  2*q_i,   0.0f,
-    //      2*q_k,  2*q_r, -4*q_i,
-    //     -2*q_r,  2*q_k, -4*q_j,
-    //      2*q_i,  2*q_j,   0.0f
-    // };
+    const float J_gT[4 * 3] = {
+        -2*q_j,  2*q_i,   0.0f,
+         2*q_k,  2*q_r, -4*q_i,
+        -2*q_r,  2*q_k, -4*q_j,
+         2*q_i,  2*q_j,   0.0f
+    };
 
     DSP_Quaternion_f32 grad = {
-        .r = -2 * q_j * f_g[0] + 2 * q_i * f_g[1] +     0.0f * f_g[2],
-        .i =  2 * q_k * f_g[0] + 2 * q_r * f_g[1] + -4 * q_i * f_g[2],
-        .j = -2 * q_r * f_g[0] + 2 * q_k * f_g[1] + -4 * q_j * f_g[2],
-        .k =  2 * q_i * f_g[0] + 2 * q_j * f_g[1] +     0.0f * f_g[2],
+        .r = J_gT[0] * f_g[0] + J_gT[1]  * f_g[1] + J_gT[2]  * f_g[2],
+        .i = J_gT[3] * f_g[0] + J_gT[4]  * f_g[1] + J_gT[5]  * f_g[2],
+        .j = J_gT[6] * f_g[0] + J_gT[7]  * f_g[1] + J_gT[8]  * f_g[2],
+        .k = J_gT[9] * f_g[0] + J_gT[10] * f_g[1] + J_gT[11] * f_g[2],
     };
     // clang-format on
 
@@ -133,10 +132,6 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     const float q_j = data->AttitudeEstimate.j;
     const float q_k = data->AttitudeEstimate.k;
 
-    const float q_ii = q_i * q_i;
-    const float q_jj = q_j * q_j;
-    const float q_kk = q_k * q_k;
-
     float mag_data[3] = {data->MagData[0], data->MagData[1], data->MagData[2]};
     DSP_Vector_Normalize_f32(mag_data, 3);
     const float m_i = mag_data[0];
@@ -152,15 +147,15 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     const float b_k = h_k;
 
     // clang-format off
-    float f_gb[6] = {
+    const float f_gb[6] = {
         /* f_g */
-        2 * (q_i * q_k  - q_r  * q_j )  - a_i,
-        2 * (q_r * q_i  + q_j  * q_k )  - a_j,
-        2 * (      0.5f - q_ii - q_jj)  - a_k,
+        2.0f * (       q_i * q_k - q_r * q_j) - a_i,
+        2.0f * (       q_r * q_i + q_j * q_k) - a_j,
+        2.0f * (0.5f - q_i * q_i - q_j * q_j) - a_k,
         /* f_b */
-        2 * b_i * (      0.5f - q_jj - q_kk) + 2 * b_k * (q_i * q_k  - q_r  * q_j ) - m_i,
-        2 * b_i * (q_i * q_j  - q_r  * q_k ) + 2 * b_k * (q_r * q_i  + q_j  * q_k ) - m_j,
-        2 * b_i * (q_r * q_j  + q_i  * q_k ) + 2 * b_k * (      0.5f - q_ii - q_jj) - m_k,
+        2.0f * b_i * (0.5f - q_j * q_j - q_k * q_k) + 2.0f * b_k * (       q_i * q_k - q_r * q_j) - m_i,
+        2.0f * b_i * (       q_i * q_j - q_r * q_k) + 2.0f * b_k * (       q_r * q_i + q_j * q_k) - m_j,
+        2.0f * b_i * (       q_r * q_j + q_i * q_k) + 2.0f * b_k * (0.5f - q_i * q_i - q_j * q_j) - m_k,
     };
     // clang-format on
 
@@ -182,10 +177,15 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
         -2*q_r,  2*q_k, -4*q_j,  -4*b_i*q_j - 2*b_k*q_r,   2*b_i*q_i + 2*b_k*q_k,  2*b_i*q_r - 4*b_k*q_j,
          2*q_i,  2*q_j,   0.0f,  -4*b_i*q_k + 2*b_k*q_i,  -2*b_i*q_r + 2*b_k*q_j,              2*b_i*q_i,
     };
+
+    DSP_Quaternion_f32 grad ={
+        .r = J_gbT[0] * f_gb[0] + J_gbT[1] * f_gb[1] + J_gbT[2] * f_gb[2] + J_gbT[3] * f_gb[3] + J_gbT[4] * f_gb[4] + J_gbT[5] * f_gb[5],
+        .i = J_gbT[6] * f_gb[0] + J_gbT[7] * f_gb[1] + J_gbT[8] * f_gb[2] + J_gbT[9] * f_gb[3] + J_gbT[10]* f_gb[4] + J_gbT[11]* f_gb[5],
+        .j = J_gbT[12]* f_gb[0] + J_gbT[13]* f_gb[1] + J_gbT[14]* f_gb[2] + J_gbT[15]* f_gb[3] + J_gbT[16]* f_gb[4] + J_gbT[17]* f_gb[5],
+        .k = J_gbT[18]* f_gb[0] + J_gbT[19]* f_gb[1] + J_gbT[20]* f_gb[2] + J_gbT[21]* f_gb[3] + J_gbT[22]* f_gb[4] + J_gbT[23]* f_gb[5], 
+    };
     // clang-format on
 
-    DSP_Quaternion_f32 grad;
-    DSP_Matrix_Multiply_f32(grad.q, J_gbT, 4, 6, f_gb, 1);
     DSP_QT_Normalize_f32(&grad, &grad);
 
     DSP_Quaternion_f32 omega_eps;

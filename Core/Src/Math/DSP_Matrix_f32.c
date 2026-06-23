@@ -33,7 +33,7 @@ void DSP_Matrix_SandwichMultiply_f32(float* __restrict result,
 {
     memset(result, 0, M * M * sizeof(float));
 
-#define KB 8  // tune for your CPU
+#define KB 8
 
     for(size_t i = 0; i < M; i++)
     {

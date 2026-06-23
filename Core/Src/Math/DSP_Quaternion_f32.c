@@ -20,8 +20,7 @@ float DSP_QT_Normalize_f32(DSP_Quaternion_f32* dst, const DSP_Quaternion_f32* q)
 
     if(sq_norm < (DSP_NORM_EPSILON_F32 * DSP_NORM_EPSILON_F32))
     {
-        // For rotation only identity makes more sense, but generally this should be more correct
-        dst->r = 0.0f;  // 1.0f?
+        dst->r = 0.0f;
         dst->i = 0.0f;
         dst->j = 0.0f;
         dst->k = 0.0f;
@@ -49,16 +48,13 @@ void DSP_QT_RotateVector_f32(float* dst, const float* v, const DSP_Quaternion_f3
     const float j = q->j;
     const float k = q->k;
 
-    const float rr = r * r;
-    const float ii = i * i;
-    const float jj = j * j;
-    const float kk = k * k;
+    const float c1 = j * z - k * y + r * x;
+    const float c2 = k * x - i * z + r * y;
+    const float c3 = i * y - j * x + r * z;
 
-    dst[0] = x * ii + 2.0f * y * i * j + 2.0f * z * i * k - x * jj + 2.0f * z * j * r - x * kk - 2.0f * y * k * r
-           + x * rr;
-    dst[1] = -y * ii + 2.0f * x * i * j - 2.0f * z * i * r + y * jj + 2.0f * z * j * k - y * kk + 2 * x * k * r
-           + y * rr;
-    dst[2] = -z * ii + 2.0f * x * i * k + 2 * y * i * r - z * jj + 2.0f * y * j * k - 2 * x * j * r + z * kk + z * rr;
+    dst[0] = x + 2.0f * (j * c3 - k * c2);
+    dst[1] = y + 2.0f * (k * c1 - i * c3);
+    dst[2] = z + 2.0f * (i * c2 - j * c1);
 }
 
 void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion_f32* q)
@@ -72,16 +68,13 @@ void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion
     const float j = -q->j;
     const float k = -q->k;
 
-    const float rr = r * r;
-    const float ii = i * i;
-    const float jj = j * j;
-    const float kk = k * k;
+    const float c1 = j * z - k * y + r * x;
+    const float c2 = k * x - i * z + r * y;
+    const float c3 = i * y - j * x + r * z;
 
-    dst[0] = x * ii + 2.0f * y * i * j + 2.0f * z * i * k - x * jj + 2.0f * z * j * r - x * kk - 2.0f * y * k * r
-           + x * rr;
-    dst[1] = -y * ii + 2.0f * x * i * j - 2.0f * z * i * r + y * jj + 2.0f * z * j * k - y * kk + 2 * x * k * r
-           + y * rr;
-    dst[2] = -z * ii + 2.0f * x * i * k + 2 * y * i * r - z * jj + 2.0f * y * j * k - 2 * x * j * r + z * kk + z * rr;
+    dst[0] = x + 2.0f * (j * c3 - k * c2);
+    dst[1] = y + 2.0f * (k * c1 - i * c3);
+    dst[2] = z + 2.0f * (i * c2 - j * c1);
 }
 
 // TODO: Untested, most likely broken
