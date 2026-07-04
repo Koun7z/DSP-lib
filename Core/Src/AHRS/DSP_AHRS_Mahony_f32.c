@@ -17,10 +17,6 @@ int DSP_AHRS_Mahony_Init_f32(DSP_AHRS_Mahony_Instance_f32* filter, float kp, flo
     /* 0.5 by default, ignored for UpdateIMU */
     DSP_AHRS_Mahony_SetMagAccRatio_f32(filter, 0.5f);
 
-    filter->_b[0] = 0.0f;
-    filter->_b[1] = 0.0f;
-    filter->_b[2] = 0.0f;
-
     return 0;
 }
 
@@ -65,7 +61,11 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
     const float r = data->GyroData[2];
 
 
-    float acc_data[3]    = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {
+        data->AccData[0] - data->AccBias[0],
+        data->AccData[1] - data->AccBias[1],
+        data->AccData[2] - data->AccBias[2],
+    };
     const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
@@ -84,9 +84,9 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
 
     DSP_Quaternion_f32 omega = {
         .r = 0.0f,
-        .i = p + filter->Kp * omega_m[0] - filter->_b[0],
-        .j = q + filter->Kp * omega_m[1] - filter->_b[1],
-        .k = r + filter->Kp * omega_m[2] /* + filter->_b[2] */,
+        .i = p + filter->Kp * omega_m[0] - data->GyroBias[0],
+        .j = q + filter->Kp * omega_m[1] - data->GyroBias[1],
+        .k = r + filter->Kp * omega_m[2] - data->GyroBias[2],
     };
 
     // q_{k + 1} = q{k} + 0.5*q{k}*omega*dt
@@ -97,10 +97,10 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
     DSP_QT_Add_f32(&data->AttitudeEstimate, &data->AttitudeEstimate, &delta_q);
     DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
 
-    filter->_b[0] -= filter->Ki * omega_m[0] * dt;
-    filter->_b[1] -= filter->Ki * omega_m[1] * dt;
+    data->GyroBias[0] -= filter->Ki * omega_m[0] * dt;
+    data->GyroBias[1] -= filter->Ki * omega_m[1] * dt;
     // Yaw unobservable from IMU only
-    // filter->_b[2] += filter->Ki * omega_m[2] * dt;
+    // data->GyroBias[2] += filter->Ki * omega_m[2] * dt;
 }
 
 void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHRS_DataInstance_f32* data, float dt)
@@ -112,7 +112,11 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
     const float q = data->GyroData[1];
     const float r = data->GyroData[2];
 
-    float mag_data[3] = {data->MagData[0], data->MagData[1], data->MagData[2]};
+    float mag_data[3] = {
+        data->MagData[0] - data->MagBias[0],
+        data->MagData[1] - data->MagBias[1],
+        data->MagData[2] - data->MagBias[2],
+    };
     DSP_Vector_Normalize_f32(mag_data, 3);
     const float b_i = mag_data[0];
     const float b_j = mag_data[1];
@@ -129,7 +133,11 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
 
     if(filter->_k_a != 0.0f)
     {
-        float acc_data[3]    = {data->AccData[0], data->AccData[1], data->AccData[2]};
+        float acc_data[3] = {
+            data->AccData[0] - data->AccBias[0],
+            data->AccData[1] - data->AccBias[1],
+            data->AccData[2] - data->AccBias[2],
+        };
         const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
         const float a_i      = acc_data[0];
         const float a_j      = acc_data[1];
@@ -148,9 +156,9 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
     }
 
     DSP_Quaternion_f32 omega = {.r = 0.0f,
-                                .i = p + filter->Kp * omega_m[0] - filter->_b[0],
-                                .j = q + filter->Kp * omega_m[1] - filter->_b[1],
-                                .k = r + filter->Kp * omega_m[2] - filter->_b[2]};
+                                .i = p + filter->Kp * omega_m[0] - data->GyroBias[0],
+                                .j = q + filter->Kp * omega_m[1] - data->GyroBias[1],
+                                .k = r + filter->Kp * omega_m[2] - data->GyroBias[2]};
 
     // q_{k + 1} = q{k} + 0.5*q{k}*omega*dt
     DSP_Quaternion_f32 delta_q;
@@ -160,7 +168,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
     DSP_QT_Add_f32(&data->AttitudeEstimate, &data->AttitudeEstimate, &delta_q);
     DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
 
-    filter->_b[0] -= filter->Ki * omega_m[0] * dt;
-    filter->_b[1] -= filter->Ki * omega_m[1] * dt;
-    filter->_b[2] -= filter->Ki * omega_m[2] * dt;
+    data->GyroBias[0] -= filter->Ki * omega_m[0] * dt;
+    data->GyroBias[1] -= filter->Ki * omega_m[1] * dt;
+    data->GyroBias[2] -= filter->Ki * omega_m[2] * dt;
 }

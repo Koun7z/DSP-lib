@@ -36,11 +36,15 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     DSP_ASSERT(dt > 0.0f);
 
 
-    const float p = data->GyroData[0];
-    const float q = data->GyroData[1];
-    const float r = data->GyroData[2];
+    const float p = data->GyroData[0] - data->GyroBias[0];
+    const float q = data->GyroData[1] - data->GyroBias[1];
+    const float r = data->GyroData[2] - data->GyroBias[2];
 
-    float acc_data[3] = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {
+        data->AccData[0] - data->AccBias[0],
+        data->AccData[1] - data->AccBias[1],
+        data->AccData[2] - data->AccBias[2],
+    };
     DSP_Vector_Normalize_f32(acc_data, 3);
     const float a_i = acc_data[0];
     const float a_j = acc_data[1];
@@ -105,23 +109,23 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     DSP_ASSERT(filter && data);
     DSP_ASSERT(dt > 0.0f);
 
-    const float p = data->GyroData[0];
-    const float q = data->GyroData[1];
-    const float r = data->GyroData[2];
-
     /* Integrating local angular velocity */
     const DSP_Quaternion_f32 omega_l = {
         .r = 0.0f,
-        .i = p - filter->_b[0],
-        .j = q - filter->_b[1],
-        .k = r - filter->_b[2],
+        .i = data->GyroData[0] - data->GyroBias[0],
+        .j = data->GyroData[1] - data->GyroBias[1],
+        .k = data->GyroData[2] - data->GyroBias[2],
     };
 
     DSP_Quaternion_f32 delta_q_gyro;
     DSP_QT_Multiply_f32(&delta_q_gyro, &data->AttitudeEstimate, &omega_l);
     DSP_QT_Scale_f32(&delta_q_gyro, &delta_q_gyro, 0.5f);
 
-    float acc_data[3] = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {
+        data->AccData[0] - data->AccBias[0],
+        data->AccData[1] - data->AccBias[1],
+        data->AccData[2] - data->AccBias[2],
+    };
     DSP_Vector_Normalize_f32(acc_data, 3);
     const float a_i = acc_data[0];
     const float a_j = acc_data[1];
@@ -132,7 +136,11 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     const float q_j = data->AttitudeEstimate.j;
     const float q_k = data->AttitudeEstimate.k;
 
-    float mag_data[3] = {data->MagData[0], data->MagData[1], data->MagData[2]};
+    float mag_data[3] = {
+        data->MagData[0] - data->MagBias[0],
+        data->MagData[1] - data->MagBias[1],
+        data->MagData[2] - data->MagBias[2],
+    };
     DSP_Vector_Normalize_f32(mag_data, 3);
     const float m_i = mag_data[0];
     const float m_j = mag_data[1];
@@ -190,9 +198,9 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
 
     DSP_Quaternion_f32 omega_eps;
     DSP_QT_Multiply_f32(&omega_eps, &data->AttitudeEstimate, &grad);
-    filter->_b[0] += 2.0f * filter->_zeta * omega_eps.i * dt;
-    filter->_b[1] += 2.0f * filter->_zeta * omega_eps.j * dt;
-    filter->_b[2] += 2.0f * filter->_zeta * omega_eps.k * dt;
+    data->GyroBias[0] += 2.0f * filter->_zeta * omega_eps.i * dt;
+    data->GyroBias[1] += 2.0f * filter->_zeta * omega_eps.j * dt;
+    data->GyroBias[2] += 2.0f * filter->_zeta * omega_eps.k * dt;
 
 
     data->AttitudeEstimate.r += (delta_q_gyro.r - filter->_beta * grad.r) * dt;

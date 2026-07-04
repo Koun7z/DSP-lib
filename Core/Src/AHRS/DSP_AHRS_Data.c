@@ -32,6 +32,27 @@ void DSP_AHRS_SetMagneticReference_f32(DSP_AHRS_DataInstance_f32* instance, cons
     instance->MagRef[2] = magRef[2];
 }
 
+void DSP_AHRS_SetGyroBias_f32(DSP_AHRS_DataInstance_f32* instance, const float gyroBias[3])
+{
+    instance->GyroBias[0] = gyroBias[0];
+    instance->GyroBias[1] = gyroBias[1];
+    instance->GyroBias[2] = gyroBias[2];
+}
+
+void DSP_AHRS_SetAccBias_f32(DSP_AHRS_DataInstance_f32* instance, const float accBias[3])
+{
+    instance->AccBias[0] = accBias[0];
+    instance->AccBias[1] = accBias[1];
+    instance->AccBias[2] = accBias[2];
+}
+
+void DSP_AHRS_SetMagBias_f32(DSP_AHRS_DataInstance_f32* instance, const float magBias[3])
+{
+    instance->MagBias[0] = magBias[0];
+    instance->MagBias[1] = magBias[1];
+    instance->MagBias[2] = magBias[2];
+}
+
 void DSP_AHRS_AddGyroFilters_f32(DSP_AHRS_DataInstance_f32* instance, DSP_IIR_RT_Instance_f32 gyroFilter[3])
 {
     instance->_gyroFilters = gyroFilter;

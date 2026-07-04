@@ -63,18 +63,23 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
                                  DSP_AHRS_DataInstance_f32* data,
                                  const float dt)
 {
-    const float p = data->GyroData[0];
-    const float q = data->GyroData[1];
-    const float r = data->GyroData[2];
-
-    float acc_data[3]    = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {
+        data->AccData[0] - data->AccBias[0],
+        data->AccData[1] - data->AccBias[1],
+        data->AccData[2] - data->AccBias[2],
+    };
     const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
     const float a_k      = acc_data[2];
 
     // Integrating local angular velocity
-    const DSP_Quaternion_f32 omega_l = {.r = 0.0f, .i = p, .j = q, .k = r};
+    const DSP_Quaternion_f32 omega_l = {
+        .r = 0.0f,
+        .i = data->GyroData[0] - data->GyroBias[0],
+        .j = data->GyroData[1] - data->GyroBias[1],
+        .k = data->GyroData[2] - data->GyroBias[2],
+    };
 
     DSP_Quaternion_f32 delta_q_gyro;
     DSP_QT_Multiply_f32(&delta_q_gyro, &data->AttitudeEstimate, &omega_l);
@@ -153,18 +158,23 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
                                   DSP_AHRS_DataInstance_f32* data,
                                   const float dt)
 {
-    const float p = data->GyroData[0];
-    const float q = data->GyroData[1];
-    const float r = data->GyroData[2];
-
-    float acc_data[3]    = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {
+        data->AccData[0] - data->AccBias[0],
+        data->AccData[1] - data->AccBias[1],
+        data->AccData[2] - data->AccBias[2],
+    };
     const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
     const float a_k      = acc_data[2];
 
     // Integrating local angular velocity
-    const DSP_Quaternion_f32 omega_l = {.r = 0.0f, .i = p, .j = q, .k = r};
+    const DSP_Quaternion_f32 omega_l = {
+        .r = 0.0f,
+        .i = data->GyroData[0] - data->GyroBias[0],
+        .j = data->GyroData[1] - data->GyroBias[1],
+        .k = data->GyroData[2] - data->GyroBias[2],
+    };
 
     DSP_Quaternion_f32 delta_q_gyro;
     DSP_QT_Multiply_f32(&delta_q_gyro, &data->AttitudeEstimate, &omega_l);
@@ -233,7 +243,11 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         return;
     }
 
-    float l[3] = {data->MagData[0], data->MagData[1], data->MagData[2]};
+    float l[3] = {
+        data->MagData[0] - data->MagBias[0],
+        data->MagData[1] - data->MagBias[1],
+        data->MagData[2] - data->MagBias[2],
+    };
     DSP_QT_RotateVector_f32(l, l, &data->AttitudeEstimate);
 
     DSP_Quaternion_f32 delta_q_mag;

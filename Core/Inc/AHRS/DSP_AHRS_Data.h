@@ -6,15 +6,19 @@
 
 typedef struct DSP_AHRS_DataInstance_f32
 {
-    float GyroData[3];
-    float AccData[3];
-    float MagData[3];
-    float MagRef[3];
-
     DSP_Quaternion_f32 AttitudeEstimate;
 
+    float GyroData[3];
+    float GyroBias[3];
     DSP_IIR_RT_Instance_f32* _gyroFilters;
+
+    float AccData[3];
+    float AccBias[3];
     DSP_IIR_RT_Instance_f32* _accFilters;
+
+    float MagData[3];
+    float MagBias[3];
+    float MagRef[3];
     DSP_IIR_RT_Instance_f32* _magFilters;
 } DSP_AHRS_DataInstance_f32;
 
@@ -66,6 +70,12 @@ static inline void DSP_AHRS_UpdateMagData_f32(DSP_AHRS_DataInstance_f32* instanc
     instance->MagData[1] = magData[1];
     instance->MagData[2] = magData[2];
 }
+
+void DSP_AHRS_SetGyroBias_f32(DSP_AHRS_DataInstance_f32* instance, const float gyroBias[3]);
+
+void DSP_AHRS_SetAccBias_f32(DSP_AHRS_DataInstance_f32* instance, const float accBias[3]);
+
+void DSP_AHRS_SetMagBias_f32(DSP_AHRS_DataInstance_f32* instance, const float magBias[3]);
 
 void DSP_AHRS_UpdateFilterGyroData_f32(DSP_AHRS_DataInstance_f32* instance, const float gyroData[3]);
 

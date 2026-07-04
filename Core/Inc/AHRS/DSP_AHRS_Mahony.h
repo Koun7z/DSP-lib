@@ -13,8 +13,6 @@ typedef struct
 
     float _k_a;
     float _k_m;
-
-    float _b[3];
 } DSP_AHRS_Mahony_Instance_f32;
 
 int DSP_AHRS_Mahony_Init_f32(DSP_AHRS_Mahony_Instance_f32* filter, float kp, float ki);
