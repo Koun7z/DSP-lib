@@ -69,7 +69,7 @@ START_TEST(PID_test_f32)
     DSP_IIR_RT_Init_f64(&plant, order - 1, b, a, buff);
 
     DSP_PID_Instance_f32 pid;
-    DSP_PID_Init_f32(&pid, 2.9192874f, 1.6070489f, 0.7738435f, 10, 0.01f);
+    DSP_PID_InitStd_f32(&pid, 2.9192874f, 1.6070489f, 0.7738435f, 10, 0.01f);
 
     float* output = malloc(sizeof(float) * cnt);
     float SP      = 1.0f;
@@ -159,7 +159,7 @@ START_TEST(PID_test_f64)
     DSP_IIR_RT_Init_f64(&plant, order - 1, b, a, buff);
 
     DSP_PID_Instance_f64 pid;
-    DSP_PID_Init_f64(&pid, 2.9192874, 1.6070489, 0.7738435, 10, 0.01);
+    DSP_PID_InitStd_f64(&pid, 2.9192874, 1.6070489, 0.7738435, 10, 0.01);
 
     FILE* fw = fopen("./matlab/data/pid_output.csv", "w");
     if(fw == NULL)
