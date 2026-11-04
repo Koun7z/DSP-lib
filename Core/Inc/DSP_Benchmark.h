@@ -57,15 +57,15 @@ static inline void dsp_bench_init(void)
 #define DSP_BENCH_GET_RUNTIME_US(__f__, __avg_over_n__)                                                            \
     do                                                                                                             \
     {                                                                                                              \
-        static uint64_t __f_total_runtime__ = 0;                                                                   \
-        static uint64_t __f_call_counter__  = 0;                                                                   \
-        static uint64_t __f_max_runtime__   = 0;                                                                   \
-        static uint64_t __f_min_runtime__   = UINT64_MAX;                                                          \
-        uint64_t start                      = DSP_BENCH_GET_TICK();                                                \
+        static size_t __f_total_runtime__ = 0;                                                                     \
+        static size_t __f_call_counter__  = 0;                                                                     \
+        static size_t __f_max_runtime__   = 0;                                                                     \
+        static size_t __f_min_runtime__   = UINT64_MAX;                                                            \
+        size_t start                      = DSP_BENCH_GET_TICK();                                                  \
         (__f__);                                                                                                   \
-        uint64_t end = DSP_BENCH_GET_TICK();                                                                       \
+        size_t end = DSP_BENCH_GET_TICK();                                                                         \
                                                                                                                    \
-        uint64_t runtime     = end - start;                                                                        \
+        size_t runtime       = end - start;                                                                        \
         __f_total_runtime__ += runtime;                                                                            \
         __f_call_counter__++;                                                                                      \
                                                                                                                    \

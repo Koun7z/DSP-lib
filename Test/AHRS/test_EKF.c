@@ -125,13 +125,9 @@ START_TEST(RepoIMU_data)
 
     for(size_t i = 0; i < cnt; i++)
     {
-        data.GyroData[0] = test_data[i].GyroData[0];
-        data.GyroData[1] = test_data[i].GyroData[1];
-        data.GyroData[2] = test_data[i].GyroData[2];
-
-        data.AccData[0] = test_data[i].AccData[0];
-        data.AccData[1] = test_data[i].AccData[1];
-        data.AccData[2] = test_data[i].AccData[2];
+        DSP_AHRS_UpdateGyroData_f32(&data, test_data->GyroData);
+        DSP_AHRS_UpdateAccData_f32(&data, test_data->AccData);
+        DSP_AHRS_UpdateMagData_f32(&data, test_data->MagData);
 
         DSP_AHRS_EKF_UpdateIMU_f32(&ekf_filter, &data, 0.01f);
         fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,
