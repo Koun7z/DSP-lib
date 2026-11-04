@@ -35,7 +35,6 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     DSP_ASSERT(filter && data);
     DSP_ASSERT(dt > 0.0f);
 
-
     const float p = data->GyroData[0] - data->GyroBias[0];
     const float q = data->GyroData[1] - data->GyroBias[1];
     const float r = data->GyroData[2] - data->GyroBias[2];
@@ -58,7 +57,6 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     DSP_QT_Multiply_f32(&delta_q_gyro, &data->AttitudeEstimate, &omega_l);
     DSP_QT_Scale_f32(&delta_q_gyro, &delta_q_gyro, 0.5f);
 
-    // I wanted to use the i,j,k notation here but name conflicts :(
     const float q_r = data->AttitudeEstimate.r;
     const float q_i = data->AttitudeEstimate.i;
     const float q_j = data->AttitudeEstimate.j;
@@ -67,11 +65,10 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     const float q_ii = q_i * q_i;
     const float q_jj = q_j * q_j;
 
-    // clang-format off
-    const float  f_g[3] = {
-        2 * (q_i  * q_k  - q_r  * q_j) - a_i,
-        2 * (q_r  * q_i  + q_j  * q_k) - a_j,
-        2 * (0.5f - q_ii - q_jj)    - a_k,
+    const float f_g[3] = {
+        2 * (q_i * q_k - q_r * q_j) - a_i,
+        2 * (q_r * q_i + q_j * q_k) - a_j,
+        2 * (0.5f - q_ii - q_jj) - a_k,
     };
 
     // float J_g[3 * 4] = {
@@ -80,11 +77,12 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     //     0.0f, -4*x, -4*y,  0.0f
     // };
 
+    // clang-format off
     const float J_gT[4 * 3] = {
         -2*q_j,  2*q_i,   0.0f,
          2*q_k,  2*q_r, -4*q_i,
         -2*q_r,  2*q_k, -4*q_j,
-         2*q_i,  2*q_j,   0.0f
+         2*q_i,  2*q_j,   0.0f,
     };
 
     DSP_Quaternion_f32 grad = {

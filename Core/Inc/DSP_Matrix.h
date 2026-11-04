@@ -93,6 +93,26 @@ void DSP_Matrix_Multiply_f32(float* __restrict result,
                              size_t colsB);
 
 /**
+ * @brief result = A * B^T
+ *        Cols B reflects the size of the B matrix before transposition
+ *
+ * @note       Function does't perform transposition explicitly, but rather changes the indexing to column-major for B.
+ *
+ * @param result
+ * @param A
+ * @param rowsA
+ * @param colsA
+ * @param B
+ * @param colsB
+ */
+void DSP_Matrix_MultiplyTransposed_f32(float* __restrict result,
+                                       const float* A,
+                                       size_t rowsA,
+                                       size_t colsA,
+                                       const float* B,
+                                       size_t colsB);
+
+/**
  * @brief Performs an operation of the form result = A * B * A^T.
  *        A is a M x N matrix, B is a N x N matrix, and result is a M x M matrix.
  *
@@ -113,20 +133,16 @@ void DSP_Matrix_SandwichMultiply_f32(float* __restrict result,
 
 
 /**
- * @brief Macro for performing an A*B*A^T operation with static temporary buffers.
+ * @brief Macro for performing an A*B*A^T operation with static temporary buffer.
  *        Use only for matrices with sizes known at compile times.
  */
-#define DSP_Matrix_InlineSandwichMultiply_f32(result, A, B, M, N) \
-    do                                                            \
-    {                                                             \
-        float temp[M * M];                                        \
-        float A_T[M * M];                                         \
-                                                                  \
-        DSP_Matrix_Transpose_f32(A_T, A, M, N);                   \
-                                                                  \
-        DSP_Matrix_Multiply_f32(temp, A, M, N, B, N);             \
-        DSP_Matrix_Multiply_f32(result, temp, M, N, A_T, M);      \
-    }                                                             \
+#define DSP_Matrix_InlineSandwichMultiply_f32(result, A, B, M, N)    \
+    do                                                               \
+    {                                                                \
+        float temp[M * M];                                           \
+        DSP_Matrix_Multiply_f32(temp, A, M, N, B, N);                \
+        DSP_Matrix_MultiplyTransposed_f32(result, temp, M, N, A, M); \
+    }                                                                \
     while(0)
 
 

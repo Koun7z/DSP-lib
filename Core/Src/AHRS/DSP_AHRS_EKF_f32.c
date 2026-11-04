@@ -242,7 +242,7 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
 
     // S[3x3]
     float S[3 * 3];
-    DSP_Matrix_SandwichMultiply_f32(S, H, P_hat, 3, 4);
+    DSP_Matrix_InlineSandwichMultiply_f32(S, H, P_hat, 3, 4);
     DSP_Matrix_AddInplace_f32(S, filter->AccNoise, 3, 3);
 
     // K[4x3]

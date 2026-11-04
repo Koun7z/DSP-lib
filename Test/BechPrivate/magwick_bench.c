@@ -5,7 +5,6 @@
 
 DSP_AHRS_Madgwick_Instance_f32 madgwick_filter;
 
-
 DSP_AHRS_DataInstance_f32 madgwick_data;
 AHRS_TestData_t* madgwick_test_data = NULL;
 
@@ -18,9 +17,9 @@ static inline void madgwick_bench_f(size_t cnt)
     {
         DSP_AHRS_UpdateGyroData_f32(&madgwick_data, madgwick_test_data->GyroData);
         DSP_AHRS_UpdateAccData_f32(&madgwick_data, madgwick_test_data->AccData);
-        DSP_AHRS_UpdateMagData_f32(&madgwick_data, madgwick_test_data->MagData);
+        // DSP_AHRS_UpdateMagData_f32(&madgwick_data, madgwick_test_data->MagData);
 
-        DSP_AHRS_Madgwick_UpdateMARG_f32(&madgwick_filter, &madgwick_data, 0.01f);
+        DSP_AHRS_Madgwick_UpdateIMU_f32(&madgwick_filter, &madgwick_data, 0.01f);
     }
 }
 

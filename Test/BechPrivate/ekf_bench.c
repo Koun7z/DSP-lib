@@ -5,7 +5,6 @@
 
 DSP_AHRS_EKF_Instance_f32 ekf_filter;
 
-
 DSP_AHRS_DataInstance_f32 ekf_data;
 AHRS_TestData_t* ekf_test_data = NULL;
 

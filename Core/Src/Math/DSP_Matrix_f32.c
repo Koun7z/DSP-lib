@@ -24,6 +24,29 @@ void DSP_Matrix_Multiply_f32(float* __restrict result,
     }
 }
 
+void DSP_Matrix_MultiplyTransposed_f32(float* __restrict result,
+                                       const float* A,
+                                       size_t rowsA,
+                                       size_t colsA,
+                                       const float* B,
+                                       size_t colsB)
+{
+    for(size_t i = 0; i < rowsA; i++)
+    {
+        for(size_t j = 0; j < colsB; j++)
+        {
+            float sum = 0.0f;
+
+            for(size_t k = 0; k < colsA; k++)
+            {
+                sum += A[i * colsA + k] * B[j * colsA + k];
+            }
+
+            result[i * colsB + j] = sum;
+        }
+    }
+}
+
 // TODO: bench this one on STM32 as well
 void DSP_Matrix_SandwichMultiply_f32(float* __restrict result,
                                      const float* __restrict A,

@@ -155,10 +155,12 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
         omega_m[2] += kp_acc * (a_i * g_pred[1] - a_j * g_pred[0]);
     }
 
-    DSP_Quaternion_f32 omega = {.r = 0.0f,
-                                .i = p + filter->Kp * omega_m[0] - data->GyroBias[0],
-                                .j = q + filter->Kp * omega_m[1] - data->GyroBias[1],
-                                .k = r + filter->Kp * omega_m[2] - data->GyroBias[2]};
+    DSP_Quaternion_f32 omega = {
+        .r = 0.0f,
+        .i = p + filter->Kp * omega_m[0] - data->GyroBias[0],
+        .j = q + filter->Kp * omega_m[1] - data->GyroBias[1],
+        .k = r + filter->Kp * omega_m[2] - data->GyroBias[2],
+    };
 
     // q_{k + 1} = q{k} + 0.5*q{k}*omega*dt
     DSP_Quaternion_f32 delta_q;
