@@ -43,6 +43,28 @@ START_TEST(sandwich_multiplication_test)
 }
 END_TEST
 
+START_TEST(inline_sandwich_multiplication_test)
+{
+    size_t M = 4;
+    size_t N = 3;
+
+    float A[12]      = {1.0f, 2.0f, 3.0f, 8.0f, 1.0f, 7.0f, 3.0f, 7.0f, 2.0f, 9.0f, 5.0f, 8.0f};
+    float result[16] = {106.0f, 301.0f, 143.0f, 369.0f, 301.0f, 1015.0f, 394.0f, 1186.0f,
+                        143.0f, 394.0f, 235.0f, 509.0f, 369.0f, 1186.0f, 509.0f, 1415.0f};
+
+    float B[9] = {5.0f, 0.0f, 3.0f, 0.0f, 2.0f, 1.0f, 3.0f, 1.0f, 7.0f};
+
+    float ans[16];
+
+    DSP_Matrix_InlineSandwichMultiply_f32(ans, A, B, M, N);
+
+    for(int i = 0; i < 16; i++)
+    {
+        ck_assert_float_eq_tol(ans[i], result[i], 1e-6f);
+    }
+}
+END_TEST
+
 START_TEST(addition_test)
 {
     float A[6] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
@@ -204,6 +226,7 @@ __attribute__((constructor)) void register_matrix_suite(void)
 {
     tr_add_test("Matrix", "core", multiplication_test);
     tr_add_test("Matrix", "core", sandwich_multiplication_test);
+    tr_add_test("Matrix", "core", inline_sandwich_multiplication_test);
     tr_add_test("Matrix", "core", addition_test);
     tr_add_test("Matrix", "core", addition_inline_test);
     tr_add_test("Matrix", "core", subtraction_test);

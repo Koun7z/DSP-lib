@@ -111,6 +111,25 @@ void DSP_Matrix_SandwichMultiply_f32(float* __restrict result,
                                      size_t M,
                                      size_t N);
 
+
+/**
+ * @brief Macro for performing an A*B*A^T operation with static temporary buffers.
+ *        Use only for matrices with sizes known at compile times.
+ */
+#define DSP_Matrix_InlineSandwichMultiply_f32(result, A, B, M, N) \
+    do                                                            \
+    {                                                             \
+        float temp[M * M];                                        \
+        float A_T[M * M];                                         \
+                                                                  \
+        DSP_Matrix_Transpose_f32(A_T, A, M, N);                   \
+                                                                  \
+        DSP_Matrix_Multiply_f32(temp, A, M, N, B, N);             \
+        DSP_Matrix_Multiply_f32(result, temp, M, N, A_T, M);      \
+    }                                                             \
+    while(0)
+
+
 /**
  * @brief result = sA
  *
