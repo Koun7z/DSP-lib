@@ -202,7 +202,7 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
        -dt_2 * data->AttitudeEstimate.i, -dt_2 * data->AttitudeEstimate.j, -dt_2 * data->AttitudeEstimate.k,
         dt_2 * data->AttitudeEstimate.r, -dt_2 * data->AttitudeEstimate.k,  dt_2 * data->AttitudeEstimate.j,
         dt_2 * data->AttitudeEstimate.k,  dt_2 * data->AttitudeEstimate.r, -dt_2 * data->AttitudeEstimate.i,
-       -dt_2 * data->AttitudeEstimate.j,  dt_2 * data->AttitudeEstimate.i,  dt_2 * data->AttitudeEstimate.r
+       -dt_2 * data->AttitudeEstimate.j,  dt_2 * data->AttitudeEstimate.i,  dt_2 * data->AttitudeEstimate.r,
     };
     // clang-format on
 
@@ -218,28 +218,25 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
     ** Correction step
     */
 
-    // clang-format off
-    // float h_q[3] = {
-    //     2 * q_gyro.i * q_gyro.k - 2 * q_gyro.r * q_gyro.j,
-    //     2 * q_gyro.j * q_gyro.k + 2 * q_gyro.r * q_gyro.i,
-    //     -q_gyro.i * q_gyro.i - q_gyro.j * q_gyro.j + q_gyro.k * q_gyro.k + q_gyro.r * q_gyro.r
-    // };
-
     // y = z - h(x)
-    float y[3] = {a_i - 2 * q_gyro.i * q_gyro.k + 2 * q_gyro.r * q_gyro.j,
-                  a_j - 2 * q_gyro.j * q_gyro.k - 2 * q_gyro.r * q_gyro.i,
-                  a_k + q_gyro.i * q_gyro.i + q_gyro.j * q_gyro.j - q_gyro.k * q_gyro.k - q_gyro.r * q_gyro.r};
+    float y[3] = {
+        a_i - 2 * q_gyro.i * q_gyro.k + 2 * q_gyro.r * q_gyro.j,
+        a_j - 2 * q_gyro.j * q_gyro.k - 2 * q_gyro.r * q_gyro.i,
+        a_k + q_gyro.i * q_gyro.i + q_gyro.j * q_gyro.j - q_gyro.k * q_gyro.k - q_gyro.r * q_gyro.r,
+    };
 
+    // clang-format off
     float H[3 * 4] = {
         -2 * q_gyro.j,  2 * q_gyro.k, -2 * q_gyro.r, 2 * q_gyro.i,
          2 * q_gyro.i,  2 * q_gyro.r,  2 * q_gyro.k, 2 * q_gyro.j,
-         2 * q_gyro.r, -2 * q_gyro.i, -2 * q_gyro.j, 2 * q_gyro.k};
+         2 * q_gyro.r, -2 * q_gyro.i, -2 * q_gyro.j, 2 * q_gyro.k,
+    };
 
     float H_t[4 * 3] = {
         H[0], H[4], H[8],
         H[1], H[5], H[9],
         H[2], H[6], H[10],
-        H[3], H[7], H[11]
+        H[3], H[7], H[11],
     };
     // clang-format on
 

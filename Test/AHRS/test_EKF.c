@@ -105,13 +105,13 @@ START_TEST(RepoIMU_data)
     float gyro_noise[3 * 3] = {   // Process noise covariance
         0.01f, 0.0f, 0.0f,
         0.0f, 0.01f, 0.0f,
-        0.0f, 0.0f, 0.01f
+        0.0f, 0.0f, 0.01f,
     };
 
     float acc_noise[3 * 3] =  {   // Measurement noise covariance
         0.15f, 0.0f, 0.0f,
         0.0f, 0.15f, 0.0f,
-        0.0f, 0.0f, 0.15f
+        0.0f, 0.0f, 0.15f,
     };
     // clang-format on
     int status = DSP_AHRS_EKF_InitIMU_f32(&ekf_filter, gyro_noise, acc_noise);
