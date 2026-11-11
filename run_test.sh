@@ -45,6 +45,7 @@ done
 BUILD_TYPE="Debug"
 RUN_BENCH=false
 VERBOSITY="output-on-failure"
+AHRS_RUN=
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -t)
@@ -65,6 +66,19 @@ while [[ $# -gt 0 ]]; do
     shift
     RUN_BENCH=true;
     BUILD_TYPE="Release"
+    ;;
+  --ahrs-run)
+    shift
+    RUN_BENCH=false;
+    BUILD_TYPE="Release"
+    AHRS_RUN=$1
+
+    if [[ ! -f "$AHRS_RUN" ]]; then
+      log_error "Specified AHRS input data file does not exist: $AHRS_RUN"
+      exit 1
+    fi
+
+    shift
     ;;
   --*)
     log_error "Error: Unknown flag: $1"
@@ -109,5 +123,14 @@ if [[ "$RUN_BENCH" == true ]]; then
 
   exit "$?"
 fi
+
+if [[ -n "$AHRS_RUN" ]]; then
+  log_info "Running AHRS data comparison."
+
+  ./"build/${BUILD_TYPE}/ahrs-run" "$AHRS_RUN"
+
+  exit "$?"
+fi
+
 
 ctest --test-dir "./build/${BUILD_TYPE}" "--$VERBOSITY"

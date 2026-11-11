@@ -8,13 +8,29 @@ void DSP_AHRS_DataInit_f32(DSP_AHRS_DataInstance_f32* instance)
     instance->GyroData[1] = 0.0f;
     instance->GyroData[2] = 0.0f;
 
+    instance->GyroBias[0] = 0.0f;
+    instance->GyroBias[1] = 0.0f;
+    instance->GyroBias[2] = 0.0f;
+
     instance->AccData[0] = 0.0f;
     instance->AccData[1] = 0.0f;
     instance->AccData[2] = 1.0f;
 
+    instance->AccBias[0] = 0.0f;
+    instance->AccBias[1] = 0.0f;
+    instance->AccBias[2] = 0.0f;
+
     instance->MagData[0] = 1.0f;
     instance->MagData[1] = 0.0f;
     instance->MagData[2] = 0.0f;
+
+    instance->MagBias[0] = 0.0f;
+    instance->MagBias[1] = 0.0f;
+    instance->MagBias[2] = 0.0f;
+
+    instance->MagRef[0] = 1.0f;
+    instance->MagRef[1] = 0.0f;
+    instance->MagRef[2] = 0.0f;
 
     instance->AttitudeEstimate = (DSP_Quaternion_f32) {
         {1, 0, 0, 0},

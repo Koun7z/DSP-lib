@@ -10,6 +10,7 @@
 
 typedef struct
 {
+    float t;
     float GyroData[3];
     float AccData[3];
     float MagData[3];
@@ -21,14 +22,18 @@ typedef struct
 static inline const char* get_full_path(const char* input_path, char* buffer, size_t buffer_size)
 {
 #if defined(__unix__) || defined(__APPLE__)
-    if(realpath(input_path, buffer) != NULL)
+    const char* res = realpath(input_path, buffer);
+    if(res == NULL && buffer != NULL && buffer_size > 0)
     {
         return buffer;
     }
-#endif
+    return res;
+
+#else
     strncpy(buffer, input_path, buffer_size - 1);
     buffer[buffer_size - 1] = '\0';
     return buffer;
+#endif
 }
 
 
@@ -113,7 +118,7 @@ static inline AHRS_TestData_t* AHRS_LoadTestData(const char* path, size_t* out_c
             break;
         }
 
-
+        data[cnt].t                   = t;
         data[cnt].AttitudeReference.r = qr;
         data[cnt].AttitudeReference.i = qi;
         data[cnt].AttitudeReference.j = qj;

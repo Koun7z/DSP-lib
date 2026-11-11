@@ -11,14 +11,13 @@
 START_TEST(test_data)
 {
     const char* input_path  = "./python/data/ahrs_synth_data.csv";
-    const char* output_path = "./python/data/ahrs_nc_synth_output.csv";
+    const char* output_path = "./python/data/ahrs_AQUA_synth_output.csv";
 
     char resolved_path[PATH_MAX];
     const char* full_path = get_full_path(input_path, resolved_path, sizeof(resolved_path));
 
     char resolved_out_path[PATH_MAX];
     const char* full_out_path = get_full_path(output_path, resolved_out_path, sizeof(resolved_out_path));
-
 
     size_t cnt                 = 0;
     AHRS_TestData_t* test_data = AHRS_LoadTestData(full_path, &cnt);
@@ -44,13 +43,9 @@ START_TEST(test_data)
     bool passed = true;
     for(size_t i = 0; i < cnt; i++)
     {
-        data.GyroData[0] = test_data[i].GyroData[0];
-        data.GyroData[1] = test_data[i].GyroData[1];
-        data.GyroData[2] = test_data[i].GyroData[2];
-
-        data.AccData[0] = test_data[i].AccData[0];
-        data.AccData[1] = test_data[i].AccData[1];
-        data.AccData[2] = test_data[i].AccData[2];
+        DSP_AHRS_UpdateGyroData_f32(&data, test_data[i].GyroData);
+        DSP_AHRS_UpdateAccData_f32(&data, test_data[i].AccData);
+        DSP_AHRS_UpdateMagData_f32(&data, test_data[i].MagData);
 
         DSP_AHRS_AQUA_UpdateIMU_f32(&nc_filter, &data, 0.01f);
         fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,
@@ -77,7 +72,7 @@ START_TEST(test_data)
 START_TEST(RepoIMU_data)
 {
     const char* input_path  = "./Test/RepoIMU/TStick/TStick_Test02_Trial1.csv";
-    const char* output_path = "./python/data/ahrs_nc_RepoIMU_output.csv";
+    const char* output_path = "./python/data/ahrs_AQUA_RepoIMU_output.csv";
 
     char resolved_path[PATH_MAX];
     const char* full_path = get_full_path(input_path, resolved_path, sizeof(resolved_path));
@@ -109,9 +104,9 @@ START_TEST(RepoIMU_data)
 
     for(size_t i = 0; i < cnt; i++)
     {
-        DSP_AHRS_UpdateGyroData_f32(&data, test_data->GyroData);
-        DSP_AHRS_UpdateAccData_f32(&data, test_data->AccData);
-        DSP_AHRS_UpdateMagData_f32(&data, test_data->MagData);
+        DSP_AHRS_UpdateGyroData_f32(&data, test_data[i].GyroData);
+        DSP_AHRS_UpdateAccData_f32(&data, test_data[i].AccData);
+        DSP_AHRS_UpdateMagData_f32(&data, test_data[i].MagData);
 
         DSP_AHRS_AQUA_UpdateIMU_f32(&nc_filter, &data, 0.01f);
         fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,

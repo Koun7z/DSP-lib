@@ -80,6 +80,7 @@ add_dsp_test(test_quaternion
     ${TEST_DIR}/Quaternion/test_quaternion.c
 )
 
+# Benchmark executable
 add_executable(dsp-bench
     ${TEST_DIR}/bench_main.c
 )
@@ -99,6 +100,32 @@ target_compile_options(dsp-bench PRIVATE
 )
 
 target_link_libraries(dsp-bench PRIVATE
+    DSP-lib
+    ${CHECK_LIBRARIES}
+    Threads::Threads
+    m
+)
+
+# AHRS run executable
+add_executable(ahrs-run
+    ${TEST_DIR}/ahrs_run_main.c
+)
+
+target_include_directories(ahrs-run PRIVATE
+    ${TEST_DIR}
+    ${CHECK_INCLUDE_DIRS}
+    ${INC_DIR}
+    ${INC_DIR}/AHRS
+)
+
+target_compile_options(ahrs-run PRIVATE
+    ${CHECK_CFLAGS_OTHER}
+    -Wall -Wextra
+    $<$<CONFIG:Debug>:-O0 -g>
+    $<$<CONFIG:Release>:-O3 -DNDEBUG >
+)
+
+target_link_libraries(ahrs-run PRIVATE
     DSP-lib
     ${CHECK_LIBRARIES}
     Threads::Threads

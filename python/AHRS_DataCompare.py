@@ -1,7 +1,15 @@
+#!/usr/bin/env python3
 
 import argparse
+import os
+import shutil
+from pathlib import Path
 import pandas as pd
+import scipy as sp
+from scipy.spatial.transform import Rotation
+import numpy as np
 from matplotlib import pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
 
 
 def get_reference_from_output(fname):
@@ -18,12 +26,25 @@ def get_reference_from_output(fname):
     return None
 
 
+g_world = np.array([0, 0, 1])
+
+
+def gravity_from_quat(q_wxyz):
+    q_xyzw = np.roll(q_wxyz, -1)  # scipy wants x,y,z,w
+    R = Rotation.from_quat(q_xyzw)
+    return R.inv().apply(g_world)
+
+
 # ===============================
 # Source configuration
 # ===============================
 
 DATA_SOURCES = {
     "RepoIMU": {
+        "sep": ";",
+        "skiprows": 2,
+    },
+    "Robo": {
         "sep": ";",
         "skiprows": 2,
     },
@@ -35,12 +56,13 @@ DATA_SOURCES = {
 
 # Central registry of supported filters
 AVAILABLE_FILTERS = [
-    "nc",
+    "AQUA",
     "ekf",
     "madgwick",
     "mahony",
 ]
 
+IMAGE_TMP_DIR = Path("./tmp/img").resolve()
 
 # ===============================
 # Main
@@ -48,9 +70,7 @@ AVAILABLE_FILTERS = [
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Plot AHRS output vs reference data"
-    )
+    parser = argparse.ArgumentParser(description="Plot AHRS output vs reference data")
 
     parser.add_argument(
         "--source",
@@ -87,13 +107,24 @@ def main():
 
     ref_columns = [
         "Time_s",
-        "Vicon_W", "Vicon_X", "Vicon_Y", "Vicon_Z",
-        "Acc_X", "Acc_Y", "Acc_Z",
-        "Gyro_X", "Gyro_Y", "Gyro_Z",
-        "Mag_X", "Mag_Y", "Mag_Z",
+        "Vicon_W",
+        "Vicon_X",
+        "Vicon_Y",
+        "Vicon_Z",
+        "Acc_X",
+        "Acc_Y",
+        "Acc_Z",
+        "Gyro_X",
+        "Gyro_Y",
+        "Gyro_Z",
+        "Mag_X",
+        "Mag_Y",
+        "Mag_Z",
     ]
 
     ahrs_columns = ["W", "X", "Y", "Z"]
+    IMAGE_TMP_DIR.mkdir(parents=True, exist_ok=True)
+    pdf = PdfPages(IMAGE_TMP_DIR / Path(f"ahrs_comparison_{args.source}.pdf"))
 
     for filt in filters:
         fname = f"data/ahrs_{filt}_{args.source}_output.csv"
@@ -125,33 +156,60 @@ def main():
             names=ahrs_columns,
         )
 
+        g_ref = gravity_from_quat(df_ref[["Vicon_W", "Vicon_X", "Vicon_Y", "Vicon_Z"]].to_numpy())
+        g_ahrs = gravity_from_quat(df_ahrs[["W", "X", "Y", "Z"]].to_numpy())
+
+        pitch_ref = np.arctan2(-g_ref[:, 0], np.sqrt(g_ref[:, 1]**2 + g_ref[:, 2]**2))
+        roll_ref = np.arctan2(g_ref[:, 1], g_ref[:, 2])
+
+        pitch_ahrs = np.arctan2(-g_ahrs[:, 0], np.sqrt(g_ahrs[:, 1]**2 + g_ahrs[:, 2]**2))
+        roll_ahrs = np.arctan2(g_ahrs[:, 1], g_ahrs[:, 2])
+
         # -------------------------------
         # Plot
         # -------------------------------
-        fig, ax = plt.subplots(1, 1, figsize=(10, 8))
+        fig, ax = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
 
-        ax.set_prop_cycle(color=PALETTE["main"])
-        ax.plot(
+        ax[0].set_prop_cycle(color=PALETTE["main"])
+        ax[0].plot(
             df_ref["Time_s"],
             df_ahrs[["W", "X", "Y", "Z"]],
             linewidth=LW_MAIN,
         )
-
-        ax.set_prop_cycle(color=PALETTE["ref"])
-        ax.plot(
+        ax[0].set_prop_cycle(color=PALETTE["ref"])
+        ax[0].plot(
             df_ref["Time_s"],
             df_ref[["Vicon_W", "Vicon_X", "Vicon_Y", "Vicon_Z"]],
             "--",
             linewidth=LW_REF,
         )
+        ax[0].set_ylabel("Quaternion Components")
+        ax[0].set_title(title)
+        ax[0].legend(["W", "X", "Y", "Z"])
+        ax[0].grid(True)
 
-        ax.set_xlabel("Time (s)")
-        ax.set_ylabel("Quaternion Components")
-        ax.set_title(title)
-        ax.legend(["W", "X", "Y", "Z"])
-        ax.grid(True)
+        ax[1].plot(df_ref["Time_s"], np.rad2deg(pitch_ahrs), label="Pitch (ahrs)", color=PALETTE["main"][0])
+        ax[1].plot(df_ref["Time_s"], np.rad2deg(roll_ahrs), label="Roll (ahrs)", color=PALETTE["main"][1])
+        ax[1].plot(df_ref["Time_s"],
+                   np.rad2deg(pitch_ref),
+                   label="Pitch (ref)",
+                   color=PALETTE["ref"][0],
+                   linestyle="--")
+        ax[1].plot(df_ref["Time_s"], np.rad2deg(roll_ref), label="Roll (ref)", color=PALETTE["ref"][1], linestyle="--")
+        ax[1].set_xlabel("Time (s)")
+        ax[1].set_ylabel("Angle (deg)")
+        ax[1].set_title(f"Pitch and Roll Comparison ({filt.upper()})")
+        ax[1].legend()
+        ax[1].grid(True)
+
+        plt.tight_layout()
+        if (pdf):
+            pdf.savefig(fig, bbox_inches="tight")
+
+    pdf.close()
 
     plt.show()
+
 
 if __name__ == "__main__":
     main()

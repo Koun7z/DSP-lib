@@ -6,6 +6,7 @@ build/
 python/.venv/
 python/venv/
 **/__pycache__/
+**/tmp
 
 matlab/data/*_output.csv
 matlab/**/*.asv
