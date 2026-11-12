@@ -116,7 +116,9 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     }
 
     // Simple adaptive gain
-    float acc_gain      = filter->AccGain;
+    float acc_gain = filter->AccGain * dt
+                   * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
+    ;
     const float acc_err = fabsf(acc_norm - 1.0f);
 
     if(acc_err > filter->AccCutoffHigh)
@@ -211,7 +213,8 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     }
 
     // Simple adaptive gain
-    float acc_gain = filter->AccGain * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
+    float acc_gain = filter->AccGain * dt
+                   * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
 
     // Applying gain to accelerometer correction
     if(delta_q_acc.r > filter->SLERP_Threshold)
@@ -269,20 +272,21 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_mag.k = -sqrtf(gamma - l[0] * sq_gamma) / (sqrtf(2.0f) * sq_gamma);
     }
 
+    const float mag_gain = filter->MagGain * dt;
     if(delta_q_mag.r > filter->SLERP_Threshold)
     {
-        DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, filter->MagGain);
-        delta_q_mag.r += 1.0f - filter->MagGain;
+        DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, mag_gain);
+        delta_q_mag.r += 1.0f - mag_gain;
     }
     else
     {
         const float omega_slerp = acosf(delta_q_mag.r);
         const float sin_om      = sinf(omega_slerp);
 
-        const float scale = sinf(filter->MagGain * omega_slerp) / sin_om;
+        const float scale = sinf(mag_gain * omega_slerp) / sin_om;
         DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, scale);
 
-        delta_q_mag.r += sinf((1.0f - filter->MagGain) * omega_slerp) / sin_om;
+        delta_q_mag.r += sinf((1.0f - mag_gain) * omega_slerp) / sin_om;
     }
 
 
