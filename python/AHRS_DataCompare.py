@@ -107,10 +107,10 @@ def main():
 
     ref_columns = [
         "Time_s",
-        "Vicon_W",
-        "Vicon_X",
-        "Vicon_Y",
-        "Vicon_Z",
+        "q_W",
+        "q_X",
+        "q_Y",
+        "q_Z",
         "Acc_X",
         "Acc_Y",
         "Acc_Z",
@@ -156,7 +156,7 @@ def main():
             names=ahrs_columns,
         )
 
-        g_ref = gravity_from_quat(df_ref[["Vicon_W", "Vicon_X", "Vicon_Y", "Vicon_Z"]].to_numpy())
+        g_ref = gravity_from_quat(df_ref[["q_W", "q_X", "q_Y", "q_Z"]].to_numpy())
         g_ahrs = gravity_from_quat(df_ahrs[["W", "X", "Y", "Z"]].to_numpy())
 
         pitch_ref = np.arctan2(-g_ref[:, 0], np.sqrt(g_ref[:, 1]**2 + g_ref[:, 2]**2))
@@ -165,10 +165,14 @@ def main():
         pitch_ahrs = np.arctan2(-g_ahrs[:, 0], np.sqrt(g_ahrs[:, 1]**2 + g_ahrs[:, 2]**2))
         roll_ahrs = np.arctan2(g_ahrs[:, 1], g_ahrs[:, 2])
 
+        dot = np.sum(g_ref * g_ahrs, axis=1)
+
+        err_angle = np.rad2deg(np.arccos(np.clip(dot, -1.0, 1.0)))
+
         # -------------------------------
         # Plot
         # -------------------------------
-        fig, ax = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
+        fig, ax = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
 
         ax[0].set_prop_cycle(color=PALETTE["main"])
         ax[0].plot(
@@ -179,7 +183,7 @@ def main():
         ax[0].set_prop_cycle(color=PALETTE["ref"])
         ax[0].plot(
             df_ref["Time_s"],
-            df_ref[["Vicon_W", "Vicon_X", "Vicon_Y", "Vicon_Z"]],
+            df_ref[["q_W", "q_X", "q_Y", "q_Z"]],
             "--",
             linewidth=LW_REF,
         )
@@ -188,19 +192,25 @@ def main():
         ax[0].legend(["W", "X", "Y", "Z"])
         ax[0].grid(True)
 
-        ax[1].plot(df_ref["Time_s"], np.rad2deg(pitch_ahrs), label="Pitch (ahrs)", color=PALETTE["main"][0])
-        ax[1].plot(df_ref["Time_s"], np.rad2deg(roll_ahrs), label="Roll (ahrs)", color=PALETTE["main"][1])
-        ax[1].plot(df_ref["Time_s"],
+        ax[1].plot(df_ref["Time_s"], err_angle)
+        ax[1].set_xlabel("Time (s)")
+        ax[1].set_ylabel("Angle (deg)")
+        ax[1].set_title(f"Estimation Error")
+        ax[1].grid(True)
+
+        ax[2].plot(df_ref["Time_s"], np.rad2deg(pitch_ahrs), label="Pitch (ahrs)", color=PALETTE["main"][0])
+        ax[2].plot(df_ref["Time_s"], np.rad2deg(roll_ahrs), label="Roll (ahrs)", color=PALETTE["main"][1])
+        ax[2].plot(df_ref["Time_s"],
                    np.rad2deg(pitch_ref),
                    label="Pitch (ref)",
                    color=PALETTE["ref"][0],
                    linestyle="--")
-        ax[1].plot(df_ref["Time_s"], np.rad2deg(roll_ref), label="Roll (ref)", color=PALETTE["ref"][1], linestyle="--")
-        ax[1].set_xlabel("Time (s)")
-        ax[1].set_ylabel("Angle (deg)")
-        ax[1].set_title(f"Pitch and Roll Comparison ({filt.upper()})")
-        ax[1].legend()
-        ax[1].grid(True)
+        ax[2].plot(df_ref["Time_s"], np.rad2deg(roll_ref), label="Roll (ref)", color=PALETTE["ref"][1], linestyle="--")
+        ax[2].set_xlabel("Time (s)")
+        ax[2].set_ylabel("Angle (deg)")
+        ax[2].set_title(f"Pitch and Roll Comparison ({filt.upper()})")
+        ax[2].legend()
+        ax[2].grid(True)
 
         plt.tight_layout()
         if (pdf):
