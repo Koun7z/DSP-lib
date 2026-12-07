@@ -141,7 +141,7 @@ float DSP_QT_Norm_f32(const DSP_Quaternion_f32* q);
  * @param[in]  *q    Input quaternion
  * @retval     float  Quaternion norm
  */
-float DSP_QT_Normalize_f32(DSP_Quaternion_f32* dst, const DSP_Quaternion_f32* q);
+float DSP_QT_Normalize_f32(DSP_Quaternion_f32* q);
 
 /**
  * @brief		Rotates a 3d vector v by a unit quaternion q.
@@ -321,7 +321,7 @@ static inline void DSP_QT_Conjugate_f64(DSP_Quaternion_f64* dst, const DSP_Quate
  * @param[in]  *q     Input quaternion
  * @retval     float  Quaternion norm
  */
-double DSP_QT_Normalize_f64(DSP_Quaternion_f64* dst, const DSP_Quaternion_f64* q);
+double DSP_QT_Normalize_f64(DSP_Quaternion_f64* q);
 
 /**
  * @brief	   Calculates the quaternion norm as the square root of the product of a quaternion with its conjugate.

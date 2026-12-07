@@ -23,10 +23,18 @@ log_error()   { printf "${C_RED}%s${C_RESET}\n" "$*"; }
 
 
 usage() {
-BASENAME="run_test.sh"
+echo "Usage: $0 [options]"
 
-echo "UwU"
+echo "Runs all tests for the DSP library."
+echo "Options:"
+echo "  -t, --type <type>     Set the build type (Debug or Release)"
+echo "  -v, --verbose         Enable verbose output"
+echo "      --lto             Enable Link Time Optimization for Release builds"
+echo "  -h, --help            Show this help message"
 
+echo "Alternative modes:"
+echo "  --bench               Run benchmarks (from bench_main.c)"
+echo "  --ahrs-run <file>     Run AHRS data comparison with specified input data file (Release build)"
 }
 
 
@@ -46,6 +54,7 @@ BUILD_TYPE="Debug"
 RUN_BENCH=false
 VERBOSITY="output-on-failure"
 AHRS_RUN=
+LTO_ENABLED="OFF"
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -t)
@@ -57,6 +66,7 @@ while [[ $# -gt 0 ]]; do
       log_error "Invalid build type: $BUILD_TYPE. Allowed values are 'Debug' or 'Release'."
       exit 1
     fi
+
     ;;
   -v|--verbose)
     VERBOSITY="verbose"
@@ -79,6 +89,10 @@ while [[ $# -gt 0 ]]; do
     fi
 
     shift
+    ;;
+  --lto)
+    shift
+    LTO_ENABLED="ON"
     ;;
   --*)
     log_error "Error: Unknown flag: $1"
@@ -103,7 +117,8 @@ cmake --log-level=DEBUG \
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
         -DCMAKE_VERBOSE_MAKEFILE=ON \
         -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
-        -DBUILD_TESTS=ON
+        -DBUILD_TESTS=ON \
+        -DLTO_ENABLED=${LTO_ENABLED}
 
 echo "Building project (${BUILD_TYPE})."
 ninja -C "./build/${BUILD_TYPE}"

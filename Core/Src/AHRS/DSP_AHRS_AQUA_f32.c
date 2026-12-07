@@ -5,7 +5,7 @@
 #include "DSP_AHRS_AQUA.h"
 
 #include "DSP_AHRS_Common.h"
-#include "DSP_Vector.h"
+#include "DSP_Vec3.h"
 
 #include <math.h>
 #include <float.h>
@@ -68,7 +68,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         data->AccData[1] - data->AccBias[1],
         data->AccData[2] - data->AccBias[2],
     };
-    const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
+    const float acc_norm = DSP_Vec3_Normalize_f32(acc_data);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
     const float a_k      = acc_data[2];
@@ -88,7 +88,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     DSP_Quaternion_f32 q_gyro;
 
     DSP_QT_Add_f32(&q_gyro, &data->AttitudeEstimate, &delta_q_gyro);
-    DSP_QT_Normalize_f32(&q_gyro, &q_gyro);  // TODO: Check effect of this normalization
+    DSP_QT_Normalize_f32(&q_gyro);
 
     // Calculating predicted gravity vector
     float g_pred[3] = {a_i, a_j, a_k};
@@ -131,9 +131,6 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     }
 
     // Applying gain to accelerometer correction
-
-    // TODO: Remove the slerp branch all together?? When last testing i didn't see it enter this branch at all.
-    // Maybe for very low update frequency, very high gain
     if(delta_q_acc.r > filter->SLERP_Threshold)
     {
         DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
@@ -152,7 +149,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
     // Applying accelerometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_acc, &q_gyro);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 }
 
 
@@ -165,7 +162,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         data->AccData[1] - data->AccBias[1],
         data->AccData[2] - data->AccBias[2],
     };
-    const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
+    const float acc_norm = DSP_Vec3_Normalize_f32(acc_data);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
     const float a_k      = acc_data[2];
@@ -185,7 +182,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     DSP_Quaternion_f32 q_gyro;
 
     DSP_QT_Add_f32(&q_gyro, &data->AttitudeEstimate, &delta_q_gyro);
-    DSP_QT_Normalize_f32(&q_gyro, &q_gyro);  // TODO: Check effect of this normalization
+    DSP_QT_Normalize_f32(&q_gyro);
 
     // Calculating predicted gravity vector
     float g_pred[3] = {a_i, a_j, a_k};
@@ -235,7 +232,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
     // Applying accelerometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_acc, &q_gyro);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 
     /*
     ** Magnetometer yaw correction
@@ -289,8 +286,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_mag.r += sinf((1.0f - mag_gain) * omega_slerp) / sin_om;
     }
 
-
     // Applying magnetometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_mag, &data->AttitudeEstimate);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 }

@@ -12,6 +12,10 @@ set(DSP_LIB_OPTS
     $<$<CONFIG:Debug>:-O0 -g>
     $<$<CONFIG:Release>:-O3 -DNDEBUG >)
 
+if(LTO_ENABLED)
+    set(DSP_LIB_OPTS ${DSP_LIB_OPTS} -flto)
+endif()
+
 target_compile_options(DSP-lib PRIVATE
     ${DSP_LIB_OPTS}
 )

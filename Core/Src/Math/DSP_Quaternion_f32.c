@@ -14,25 +14,25 @@ float DSP_QT_Norm_f32(const DSP_Quaternion_f32* q)
     return sqrtf(q->r * q->r + q->i * q->i + q->j * q->j + q->k * q->k);
 }
 
-float DSP_QT_Normalize_f32(DSP_Quaternion_f32* dst, const DSP_Quaternion_f32* q)
+float DSP_QT_Normalize_f32(DSP_Quaternion_f32* q)
 {
     const float sq_norm = q->r * q->r + q->i * q->i + q->j * q->j + q->k * q->k;
 
     if(sq_norm < (DSP_NORM_EPSILON_F32 * DSP_NORM_EPSILON_F32))
     {
-        dst->r = 0.0f;
-        dst->i = 0.0f;
-        dst->j = 0.0f;
-        dst->k = 0.0f;
+        q->r = 0.0f;
+        q->i = 0.0f;
+        q->j = 0.0f;
+        q->k = 0.0f;
         return 0.0f;
     }
     const float norm     = sqrtf(sq_norm);
     const float inv_norm = 1.0f / norm;
 
-    dst->r = q->r * inv_norm;
-    dst->i = q->i * inv_norm;
-    dst->j = q->j * inv_norm;
-    dst->k = q->k * inv_norm;
+    q->r *= inv_norm;
+    q->i *= inv_norm;
+    q->j *= inv_norm;
+    q->k *= inv_norm;
 
     return norm;
 }

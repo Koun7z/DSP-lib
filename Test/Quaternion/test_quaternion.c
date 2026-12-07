@@ -6,10 +6,10 @@
 START_TEST(multiplication_test)
 {
     DSP_Quaternion_f32 q1 = {
-        {1.0f, 2.0f, 3.0f, 4.0f}
+        {1.0f, 2.0f, 3.0f, 4.0f},
     };
     DSP_Quaternion_f32 q2 = {
-        {5.0f, 6.0f, 7.0f, 8.0f}
+        {5.0f, 6.0f, 7.0f, 8.0f},
     };
 
 
@@ -24,9 +24,9 @@ START_TEST(multiplication_test)
 START_TEST(vector_rotation_test)
 {
     DSP_Quaternion_f32 q1 = {
-        {cosf(45.0f * DEG_TO_RAD_F32), 0.0f, 0.0f, cosf(45.0f * DEG_TO_RAD_F32)}
+        {cosf(45.0f * DEG_TO_RAD_F32), 0.0f, 0.0f, cosf(45.0f * DEG_TO_RAD_F32)},
     };
-    DSP_QT_Normalize_f32(&q1, &q1);
+    DSP_QT_Normalize_f32(&q1);
 
     float v[3] = {1.0f, 0.0f, 0.0f};
     float y[3];

@@ -10,25 +10,25 @@ double DSP_QT_Norm_f64(const DSP_Quaternion_f64* q)
     return sqrt(q->r * q->r + q->i * q->i + q->j * q->j + q->k * q->k);
 }
 
-double DSP_QT_Normalize_f64(DSP_Quaternion_f64* dst, const DSP_Quaternion_f64* q)
+double DSP_QT_Normalize_f64(DSP_Quaternion_f64* q)
 {
     const double sq_norm = q->r * q->r + q->i * q->i + q->j * q->j + q->k * q->k;
 
     if(sq_norm < (DSP_NORM_EPSILON_F64 * DSP_NORM_EPSILON_F64))
     {
-        dst->r = 0.0;
-        dst->i = 0.0;
-        dst->j = 0.0;
-        dst->k = 0.0;
+        q->r = 0.0;
+        q->i = 0.0;
+        q->j = 0.0;
+        q->k = 0.0;
         return 0.0;
     }
     const double norm     = sqrt(sq_norm);
     const double inv_norm = 1.0 / norm;
 
-    dst->r = q->r * inv_norm;
-    dst->i = q->i * inv_norm;
-    dst->j = q->j * inv_norm;
-    dst->k = q->k * inv_norm;
+    q->r *= inv_norm;
+    q->i *= inv_norm;
+    q->j *= inv_norm;
+    q->k *= inv_norm;
 
     return norm;
 }

@@ -4,7 +4,6 @@
 #include "DSP_AHRS_Mahony.h"
 #include "DSP_AHRS_EKF.h"
 #include "DSP_AHRS_Madgwick.h"
-#include "DSP_Constants.h"
 
 typedef struct
 {
@@ -17,7 +16,8 @@ typedef struct
 static void* init_aqua_filter(void)
 {
     DSP_AHRS_AQUA_Instance_f32* filter = malloc(sizeof(DSP_AHRS_AQUA_Instance_f32));
-    DSP_AHRS_AQUA_InitIMU_f32(filter, 0.1f);
+    DSP_AHRS_AQUA_InitIMU_f32(filter, 0.2f);
+    DSP_AHRS_AQUA_SetAccCutoff_f32(filter, 0.1f, 0.2f);
     return filter;
 }
 
@@ -99,6 +99,8 @@ void run_filter_test(filter_test_t* filter, AHRS_TestData_t* test_data, size_t c
     filter->ctx = filter->init();
 
     float last_t = -test_data[1].t;
+    memcpy(&data.AttitudeEstimate, &test_data[0].AttitudeReference, sizeof(DSP_Quaternion_f32));
+    // DSP_AHRS_InitAttitude_IMU_f32(&data, test_data[0].AccData);
 
     for(size_t i = 0; i < cnt; i++)
     {
@@ -108,9 +110,13 @@ void run_filter_test(filter_test_t* filter, AHRS_TestData_t* test_data, size_t c
 
         filter->update(filter->ctx, &data, test_data[i].t - last_t);
         last_t = test_data[i].t;
-        fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,
-                data.AttitudeEstimate.k);
+        fprintf(fw, "%.12f,%.12f,%.12f,%.12f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i,
+                data.AttitudeEstimate.j, data.AttitudeEstimate.k);
     }
+
+
+    printf("Bias x: %f, Bias y: %f, Bias z: %f\n", data.GyroBias[0], data.GyroBias[1], data.GyroBias[2]);
+    printf("Test data written to: %s\n", out_file);
 
     free(filter->ctx);
     fclose(fw);

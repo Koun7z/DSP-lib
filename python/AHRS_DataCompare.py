@@ -30,7 +30,7 @@ g_world = np.array([0, 0, 1])
 
 
 def gravity_from_quat(q_wxyz):
-    q_xyzw = np.roll(q_wxyz, -1)  # scipy wants x,y,z,w
+    q_xyzw = q_wxyz[:, [1, 2, 3, 0]]  # scipy wants x,y,z,w
     R = Rotation.from_quat(q_xyzw)
     return R.inv().apply(g_world)
 
@@ -165,9 +165,21 @@ def main():
         pitch_ahrs = np.arctan2(-g_ahrs[:, 0], np.sqrt(g_ahrs[:, 1]**2 + g_ahrs[:, 2]**2))
         roll_ahrs = np.arctan2(g_ahrs[:, 1], g_ahrs[:, 2])
 
-        dot = np.sum(g_ref * g_ahrs, axis=1)
+        g_ref_unit = g_ref / np.linalg.norm(g_ref, axis=1, keepdims=True)
+        g_ahrs_unit = g_ahrs / np.linalg.norm(g_ahrs, axis=1, keepdims=True)
 
+        dot = np.sum(g_ref_unit * g_ahrs_unit, axis=1)
         err_angle = np.rad2deg(np.arccos(np.clip(dot, -1.0, 1.0)))
+
+        err_avg = np.mean(err_angle)
+        err_max = np.max(err_angle)
+        err_std = np.std(err_angle)
+        err_rms = np.sqrt(np.mean(err_angle**2))
+
+        err_text_str = (f"Mean: {err_avg:.4f} deg\n"
+                        f"Max: {err_max:.4f} deg\n"
+                        f"Std: {err_std:.4f} deg\n"
+                        f"RMS: {err_rms:.4f} deg")
 
         # -------------------------------
         # Plot
@@ -196,6 +208,8 @@ def main():
         ax[1].set_xlabel("Time (s)")
         ax[1].set_ylabel("Angle (deg)")
         ax[1].set_title(f"Estimation Error")
+        props = dict(boxstyle='round', facecolor='lightgray', alpha=0.5)
+        ax[1].text(0.85, 0.95, err_text_str, transform=ax[1].transAxes, verticalalignment="top", bbox=props)
         ax[1].grid(True)
 
         ax[2].plot(df_ref["Time_s"], np.rad2deg(pitch_ahrs), label="Pitch (ahrs)", color=PALETTE["main"][0])

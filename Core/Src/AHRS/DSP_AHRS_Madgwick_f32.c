@@ -93,13 +93,13 @@ void DSP_AHRS_Madgwick_UpdateIMU_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP
     };
     // clang-format on
 
-    DSP_QT_Normalize_f32(&grad, &grad);
+    DSP_QT_Normalize_f32(&grad);
     data->AttitudeEstimate.r += (delta_q_gyro.r - filter->_beta * grad.r) * dt;
     data->AttitudeEstimate.i += (delta_q_gyro.i - filter->_beta * grad.i) * dt;
     data->AttitudeEstimate.j += (delta_q_gyro.j - filter->_beta * grad.j) * dt;
     data->AttitudeEstimate.k += (delta_q_gyro.k - filter->_beta * grad.k) * dt;
 
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 }
 
 void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DSP_AHRS_DataInstance_f32* data, float dt)
@@ -192,7 +192,7 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     };
     // clang-format on
 
-    DSP_QT_Normalize_f32(&grad, &grad);
+    DSP_QT_Normalize_f32(&grad);
 
     DSP_Quaternion_f32 omega_eps;
     DSP_QT_Multiply_f32(&omega_eps, &data->AttitudeEstimate, &grad);
@@ -206,5 +206,5 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     data->AttitudeEstimate.j += (delta_q_gyro.j - filter->_beta * grad.j) * dt;
     data->AttitudeEstimate.k += (delta_q_gyro.k - filter->_beta * grad.k) * dt;
 
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 }

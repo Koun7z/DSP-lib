@@ -16,6 +16,22 @@ int main()
     printf("Hello, DSP library!\n");
     dsp_bench_init();
 
+    struct timespec t1, t2;
+    long min_delta = LONG_MAX;
+
+    for(int i = 0; i < 1000000; i++)
+    {
+        clock_gettime(CLOCK_MONOTONIC, &t1);
+        clock_gettime(CLOCK_MONOTONIC, &t2);
+
+        long delta = (t2.tv_sec - t1.tv_sec) * 1000000000L + (t2.tv_nsec - t1.tv_nsec);
+
+        if(delta > 0 && delta < min_delta)
+            min_delta = delta;
+    }
+
+    printf("Smallest observed delta: %ld ns\n", min_delta);
+
     test_mahony(5);
     test_aqua(5);
     test_madgwick(5);

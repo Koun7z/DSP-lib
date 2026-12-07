@@ -1,7 +1,7 @@
 #include "DSP_AHRS_Mahony.h"
 
 #include "DSP_AHRS_Common.h"
-#include "DSP_Vector.h"
+#include "DSP_Vec3.h"
 #include "DSP_Assert.h"
 
 #include <float.h>
@@ -66,7 +66,7 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
         data->AccData[1] - data->AccBias[1],
         data->AccData[2] - data->AccBias[2],
     };
-    const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
+    const float acc_norm = DSP_Vec3_Normalize_f32(acc_data);
     const float a_i      = acc_data[0];
     const float a_j      = acc_data[1];
     const float a_k      = acc_data[2];
@@ -95,7 +95,7 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
     DSP_QT_Scale_f32(&delta_q, &delta_q, 0.5f * dt);
 
     DSP_QT_Add_f32(&data->AttitudeEstimate, &data->AttitudeEstimate, &delta_q);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 
     data->GyroBias[0] -= filter->Ki * omega_m[0] * dt;
     data->GyroBias[1] -= filter->Ki * omega_m[1] * dt;
@@ -117,7 +117,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
         data->MagData[1] - data->MagBias[1],
         data->MagData[2] - data->MagBias[2],
     };
-    DSP_Vector_Normalize_f32(mag_data, 3);
+    DSP_Vec3_Normalize_f32(mag_data);
     const float b_i = mag_data[0];
     const float b_j = mag_data[1];
     const float b_k = mag_data[2];
@@ -138,7 +138,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
             data->AccData[1] - data->AccBias[1],
             data->AccData[2] - data->AccBias[2],
         };
-        const float acc_norm = DSP_Vector_Normalize_f32(acc_data, 3);
+        const float acc_norm = DSP_Vec3_Normalize_f32(acc_data);
         const float a_i      = acc_data[0];
         const float a_j      = acc_data[1];
         const float a_k      = acc_data[2];
@@ -168,7 +168,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
     DSP_QT_Scale_f32(&delta_q, &delta_q, 0.5f * dt);
 
     DSP_QT_Add_f32(&data->AttitudeEstimate, &data->AttitudeEstimate, &delta_q);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 
     data->GyroBias[0] -= filter->Ki * omega_m[0] * dt;
     data->GyroBias[1] -= filter->Ki * omega_m[1] * dt;

@@ -176,7 +176,7 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
 
     DSP_Quaternion_f32 q_gyro;
     DSP_QT_Add_f32(&q_gyro, &data->AttitudeEstimate, &delta_q_gyro);
-    DSP_QT_Normalize_f32(&q_gyro, &q_gyro);
+    DSP_QT_Normalize_f32(&q_gyro);
 
     /*
     ** Jacobian F
@@ -266,7 +266,7 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
     // q = q + K * y
     DSP_Matrix_Multiply_f32((float*)&data->AttitudeEstimate, K, 4, 3, y, 1);
     DSP_Matrix_AddInplace_f32((float*)&data->AttitudeEstimate, (float*)&q_gyro, 4, 1);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate, &data->AttitudeEstimate);
+    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
 
     // P = (I - K * H) * P
     float KH[4 * 4];

@@ -44,6 +44,8 @@ Most of the algorithms don't use any dynamic allocation, so the memory footprint
 
 To ensure the library runs as fast as it can it is recommended to use `-O3` (or `-Ofast` if speed is a bigger concern than accuracy) compile flag.
 
+Compiling the library with Link Time Optimization (`-flto`) can significantly improve performance, but at the cost of equally significant increase in final binary size. Use only if you have enough flash to spare.
+
 If running the library on microcontroller of any kind:
 
 - Enable the FPU , so that the processor doesn't get overwhelmed with floating-point emulation

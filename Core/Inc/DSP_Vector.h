@@ -68,13 +68,6 @@ static inline float DSP_Vector_Dot_f32(const float* a, const float* b, size_t le
     return sum;
 }
 
-static inline void DSP_Vec3_Cross_f32(float* __restrict result, const float* a, const float* b)
-{
-    result[0] = a[1] * b[2] - a[2] * b[1];
-    result[1] = a[2] * b[0] - a[0] * b[2];
-    result[2] = a[0] * b[1] - a[1] * b[0];
-}
-
 /*
 ** Double precision implementations
 */
@@ -139,13 +132,6 @@ static inline double DSP_Vector_Dot_f64(const double* a, const double* b, size_t
         sum += a[i] * b[i];
     }
     return sum;
-}
-
-static inline void DSP_Vec3_Cross_f64(double* __restrict result, const double* a, const double* b)
-{
-    result[0] = a[1] * b[2] - a[2] * b[1];
-    result[1] = a[2] * b[0] - a[0] * b[2];
-    result[2] = a[0] * b[1] - a[1] * b[0];
 }
 
 #endif /* DSP_VECTOR_H__ */
