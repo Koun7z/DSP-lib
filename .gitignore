@@ -5,6 +5,7 @@ build/
 
 python/.venv/
 python/venv/
+python/ahrs_tests/
 **/__pycache__/
 **/tmp
 

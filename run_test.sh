@@ -51,19 +51,21 @@ for util in "${REQUIRED_UTILS[@]}"; do
 done
 
 BUILD_TYPE="Debug"
+BUILD_TYPE_OVERRIDE=""
 RUN_BENCH=false
 VERBOSITY="output-on-failure"
 AHRS_RUN=
 LTO_ENABLED="OFF"
+NO_RUN=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -t)
     shift
-    BUILD_TYPE="$1"
+    BUILD_TYPE_OVERRIDE="$1"
     shift
 
-    if [[ "$BUILD_TYPE" != "Debug" && "$BUILD_TYPE" != "Release" ]]; then
-      log_error "Invalid build type: $BUILD_TYPE. Allowed values are 'Debug' or 'Release'."
+    if [[ "$BUILD_TYPE_OVERRIDE" != "Debug" && "$BUILD_TYPE_OVERRIDE" != "Release" ]]; then
+      log_error "Invalid build type: $BUILD_TYPE_OVERRIDE. Allowed values are 'Debug' or 'Release'."
       exit 1
     fi
 
@@ -79,7 +81,7 @@ while [[ $# -gt 0 ]]; do
     ;;
   --ahrs-run)
     shift
-    RUN_BENCH=false;
+    RUN_BENCH=false; 
     BUILD_TYPE="Release"
     AHRS_RUN=$1
 
@@ -93,6 +95,10 @@ while [[ $# -gt 0 ]]; do
   --lto)
     shift
     LTO_ENABLED="ON"
+    ;;
+  --no-run)
+    shift
+    NO_RUN=true
     ;;
   --*)
     log_error "Error: Unknown flag: $1"
@@ -110,6 +116,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ -n "$BUILD_TYPE_OVERRIDE" ]]; then
+  BUILD_TYPE="$BUILD_TYPE_OVERRIDE"
+fi
+
 echo "Preparing CMake configuration."
 mkdir -p "./build/${BUILD_TYPE}"
 cmake --log-level=DEBUG \
@@ -126,6 +136,10 @@ ninja -C "./build/${BUILD_TYPE}"
 if [[ $? -ne 0 ]]; then
   log_error "Build failed"
   exit 1
+fi
+
+if [[ "$NO_RUN" == true ]]; then
+  exit 0
 fi
 
 if [[ "$RUN_BENCH" == true ]]; then

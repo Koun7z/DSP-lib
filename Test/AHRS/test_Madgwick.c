@@ -14,11 +14,8 @@ START_TEST(synth_data)
     const char* input_path  = "./python/data/ahrs_synth_data.csv";
     const char* output_path = "./python/data/ahrs_madgwick_synth_output.csv";
 
-    char resolved_path[PATH_MAX];
-    const char* full_path = get_full_path(input_path, resolved_path, sizeof(resolved_path));
-
-    char resolved_out_path[PATH_MAX];
-    const char* full_out_path = get_full_path(output_path, resolved_out_path, sizeof(resolved_out_path));
+    char* full_path     = get_full_path(input_path);
+    char* full_out_path = get_full_path(output_path);
 
     size_t cnt                 = 0;
     AHRS_TestData_t* test_data = AHRS_LoadTestData(full_path, &cnt);
@@ -61,6 +58,8 @@ START_TEST(synth_data)
 
     free(test_data);
     fclose(fw);
+    free(full_path);
+    free(full_out_path);
 
     ck_assert_msg(passed, "Madgwick AHRS output saved to %s", full_out_path);
 }
@@ -71,11 +70,8 @@ START_TEST(RepoIMU_data)
     const char* input_path  = "./Test/RepoIMU/TStick/TStick_Test02_Trial1.csv";
     const char* output_path = "./python/data/ahrs_madgwick_RepoIMU_output.csv";
 
-    char resolved_path[PATH_MAX];
-    const char* full_path = get_full_path(input_path, resolved_path, sizeof(resolved_path));
-
-    char resolved_out_path[PATH_MAX];
-    const char* full_out_path = get_full_path(output_path, resolved_out_path, sizeof(resolved_out_path));
+    char* full_path     = get_full_path(input_path);
+    char* full_out_path = get_full_path(output_path);
 
     size_t cnt                 = 0;
     AHRS_TestData_t* test_data = AHRS_LoadTestData(full_path, &cnt);
@@ -106,6 +102,8 @@ START_TEST(RepoIMU_data)
 
     free(test_data);
     fclose(fw);
+    free(full_path);
+    free(full_out_path);
 
     ck_assert_msg(1, "Madgwick AHRS output saved to %s", full_out_path);
 }

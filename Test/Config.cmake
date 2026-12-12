@@ -115,6 +115,8 @@ add_executable(ahrs-run
     ${TEST_DIR}/ahrs_run_main.c
 )
 
+target_link_libraries(ahrs-run PRIVATE cjson)
+
 target_include_directories(ahrs-run PRIVATE
     ${TEST_DIR}
     ${CHECK_INCLUDE_DIRS}

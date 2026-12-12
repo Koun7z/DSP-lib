@@ -29,8 +29,7 @@ static inline int test_madgwick(size_t count)
 
     const char* input_path = "./Test/RepoIMU/TStick/TStick_Test02_Trial1.csv";
 
-    char resolved_path[PATH_MAX];
-    const char* full_path = get_full_path(input_path, resolved_path, sizeof(resolved_path));
+    char* full_path = get_full_path(input_path);
 
     size_t cnt         = 0;
     madgwick_test_data = AHRS_LoadTestData(full_path, &cnt);
@@ -45,6 +44,7 @@ static inline int test_madgwick(size_t count)
     }
 
     free(madgwick_test_data);
+    free(full_path);
 
     return 0;
 }

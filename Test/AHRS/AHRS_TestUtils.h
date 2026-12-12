@@ -7,6 +7,8 @@
 #include <stdbool.h>
 #include <string.h>
 #include <limits.h>
+#include <libgen.h>
+#include <errno.h>
 
 typedef struct
 {
@@ -19,20 +21,109 @@ typedef struct
 } AHRS_TestData_t;
 
 
-static inline const char* get_full_path(const char* input_path, char* buffer, size_t buffer_size)
+static inline char* get_full_path(const char* input_path)
 {
 #if defined(__unix__) || defined(__APPLE__)
-    const char* res = realpath(input_path, buffer);
-    if(res == NULL && buffer != NULL && buffer_size > 0)
+    if(!input_path)
     {
-        return buffer;
+        return NULL;
     }
-    return res;
 
+    char* work = strdup(input_path);
+    if(!work)
+    {
+        return NULL;
+    }
+
+    char* tail = strdup("");
+    if(!tail)
+    {
+        free(work);
+        return NULL;
+    }
+
+    while(1)
+    {
+        char* resolved = realpath(work, NULL);
+        if(resolved)
+        {
+            size_t len   = strlen(resolved) + strlen(tail) + 2;
+            char* result = malloc(len);
+
+            if(result)
+            {
+                snprintf(result, len, "%s%s", resolved, tail);
+            }
+
+            free(resolved);
+            free(work);
+            free(tail);
+            return result;
+        }
+
+        if(errno != ENOENT && errno != ENOTDIR)
+        {
+            break;
+        }
+
+        char* parent = strdup(work);
+        if(!parent)
+        {
+            break;
+        }
+
+        char* base = strdup(basename(work));
+        if(!base)
+        {
+            free(parent);
+            break;
+        }
+
+        strcpy(work, dirname(parent));
+
+        size_t new_tail_len = strlen(base) + strlen(tail) + 2;
+
+        char* new_tail = malloc(new_tail_len);
+        if(!new_tail)
+        {
+            free(parent);
+            free(base);
+            break;
+        }
+
+        snprintf(new_tail, new_tail_len, "/%s%s", base, tail);
+
+        free(tail);
+        tail = new_tail;
+
+        free(parent);
+        free(base);
+
+        if(strcmp(work, "/") == 0)
+        {
+            char* resolved = realpath("/", NULL);
+
+            size_t len   = strlen(resolved) + strlen(tail) + 1;
+            char* result = malloc(len);
+
+            if(result)
+            {
+                snprintf(result, len, "%s%s", resolved, tail);
+            }
+
+            free(resolved);
+            free(work);
+            free(tail);
+
+            return result;
+        }
+    }
+
+    free(work);
+    free(tail);
+    return NULL;
 #else
-    strncpy(buffer, input_path, buffer_size - 1);
-    buffer[buffer_size - 1] = '\0';
-    return buffer;
+    return strdup(input_path);
 #endif
 }
 
