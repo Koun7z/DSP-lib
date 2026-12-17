@@ -183,6 +183,14 @@ void run_filter_test(filter_test_t* filter,
     float last_t = -test_data[1].t;
     memcpy(&data.AttitudeEstimate, &test_data[0].AttitudeReference, sizeof(DSP_Quaternion_f32));
 
+    if(DSP_QT_Norm_f32(&data.AttitudeEstimate) < 1e-6f)
+    {
+        data.AttitudeEstimate.r = 1.0f;
+        data.AttitudeEstimate.i = 0.0f;
+        data.AttitudeEstimate.j = 0.0f;
+        data.AttitudeEstimate.k = 0.0f;
+    }
+
     for(size_t i = 0; i < cnt; i++)
     {
         DSP_AHRS_UpdateGyroData_f32(&data, test_data[i].GyroData);
@@ -296,6 +304,18 @@ int main(int argc, char** argv)
     char cmd[PATH_MAX];
     snprintf(cmd, sizeof(cmd), "mkdir -p -- %s", full_out_dir);
     system(cmd);
+
+    cJSON* acc_scale_item = cJSON_GetObjectItem(cfg, "acc_scale");
+    if(acc_scale_item != NULL)
+    {
+        float acc_scale = acc_scale_item->valuedouble;
+        for(size_t i = 0; i < cnt; i++)
+        {
+            test_data[i].AccData[0] *= acc_scale;
+            test_data[i].AccData[1] *= acc_scale;
+            test_data[i].AccData[2] *= acc_scale;
+        }
+    }
 
 
     cJSON* filters = cJSON_GetObjectItem(cfg, "filters");

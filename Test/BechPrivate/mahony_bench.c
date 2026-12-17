@@ -37,6 +37,7 @@ static inline int test_mahony(size_t count)
     {
         exit(1);
     }
+    printf("Loaded %zu test samples from %s\n", cnt, full_path);
 
     for(size_t i = 0; i < count * reps; i++)
     {

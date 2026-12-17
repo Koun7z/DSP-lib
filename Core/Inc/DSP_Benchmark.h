@@ -60,7 +60,7 @@ static inline void dsp_bench_init(void)
         static size_t __f_total_runtime__ = 0;                                                                     \
         static size_t __f_call_counter__  = 0;                                                                     \
         static size_t __f_max_runtime__   = 0;                                                                     \
-        static size_t __f_min_runtime__   = UINT64_MAX;                                                            \
+        static size_t __f_min_runtime__   = SIZE_MAX;                                                              \
         size_t start                      = DSP_BENCH_GET_TICK();                                                  \
         (__f__);                                                                                                   \
         size_t end = DSP_BENCH_GET_TICK();                                                                         \
@@ -83,14 +83,52 @@ static inline void dsp_bench_init(void)
                          * 1e6f;                                                                                   \
             float max_us = ((float)__f_max_runtime__) / (float)DSP_BENCH_TICK_RESOLUTION_HZ * 1e6f;                \
             float min_us = ((float)__f_min_runtime__) / (float)DSP_BENCH_TICK_RESOLUTION_HZ * 1e6f;                \
-            printf("Runtime of %s: avg - %f us, max - %f us, min - %f us\n", #__f__, avg_us, max_us, min_us);      \
+            printf("Runtime of %s: avg - %f us, max - %f us, min - %f us\r\n", #__f__, avg_us, max_us, min_us);    \
                                                                                                                    \
             __f_total_runtime__ = 0;                                                                               \
             __f_call_counter__  = 0;                                                                               \
             __f_max_runtime__   = 0;                                                                               \
-            __f_min_runtime__   = UINT64_MAX;                                                                      \
+            __f_min_runtime__   = SIZE_MAX;                                                                        \
         }                                                                                                          \
     }                                                                                                              \
+    while(0)
+
+#define DSP_BENCH_GET_RUNTIME_TICK(__f__, __avg_over_n__)                                     \
+    do                                                                                        \
+    {                                                                                         \
+        static size_t __f_total_runtime__ = 0;                                                \
+        static size_t __f_call_counter__  = 0;                                                \
+        static size_t __f_max_runtime__   = 0;                                                \
+        static size_t __f_min_runtime__   = SIZE_MAX;                                         \
+        size_t start                      = DSP_BENCH_GET_TICK();                             \
+        (__f__);                                                                              \
+        size_t end = DSP_BENCH_GET_TICK();                                                    \
+                                                                                              \
+        size_t runtime       = end - start;                                                   \
+        __f_total_runtime__ += runtime;                                                       \
+        __f_call_counter__++;                                                                 \
+                                                                                              \
+        if(runtime > __f_max_runtime__)                                                       \
+        {                                                                                     \
+            __f_max_runtime__ = runtime;                                                      \
+        }                                                                                     \
+        if(runtime < __f_min_runtime__)                                                       \
+        {                                                                                     \
+            __f_min_runtime__ = runtime;                                                      \
+        }                                                                                     \
+        if(__f_call_counter__ >= (__avg_over_n__))                                            \
+        {                                                                                     \
+            float avg = ((float)__f_total_runtime__ / __f_call_counter__);                    \
+            float max = ((float)__f_max_runtime__);                                           \
+            float min = ((float)__f_min_runtime__);                                           \
+            printf("Runtime of %s: avg - %f, max - %f, min - %f\r\n", #__f__, avg, max, min); \
+                                                                                              \
+            __f_total_runtime__ = 0;                                                          \
+            __f_call_counter__  = 0;                                                          \
+            __f_max_runtime__   = 0;                                                          \
+            __f_min_runtime__   = SIZE_MAX;                                                   \
+        }                                                                                     \
+    }                                                                                         \
     while(0)
 
 

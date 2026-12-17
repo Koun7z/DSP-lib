@@ -49,7 +49,8 @@ void DSP_AHRS_AQUA_SetSLERPThreshold_f32(DSP_AHRS_AQUA_Instance_f32* filter, flo
 
 void DSP_AHRS_AQUA_SetAccCutoff_f32(DSP_AHRS_AQUA_Instance_f32* filter, float AccCutoffLow, float AccCutoffHigh)
 {
-    if(AccCutoffLow < 0 || AccCutoffHigh < 0)
+    if((AccCutoffLow < 0 || AccCutoffHigh < 0) || (AccCutoffLow > AccCutoffHigh)
+       || (AccCutoffLow == 0.0f && AccCutoffHigh == 0.0f))
     {
         filter->AccCutoffLow  = FLT_MAX;
         filter->AccCutoffHigh = FLT_MAX;

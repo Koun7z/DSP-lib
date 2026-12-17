@@ -56,7 +56,9 @@ RUN_BENCH=false
 VERBOSITY="output-on-failure"
 AHRS_RUN=
 LTO_ENABLED="OFF"
+NATIVE_BUILD="OFF"
 NO_RUN=false
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -t)
@@ -96,6 +98,10 @@ while [[ $# -gt 0 ]]; do
     shift
     LTO_ENABLED="ON"
     ;;
+  --native)
+    shift
+    NATIVE_BUILD="ON"
+    ;;
   --no-run)
     shift
     NO_RUN=true
@@ -128,7 +134,8 @@ cmake --log-level=DEBUG \
         -DCMAKE_VERBOSE_MAKEFILE=ON \
         -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
         -DBUILD_TESTS=ON \
-        -DLTO_ENABLED=${LTO_ENABLED}
+        -DLTO_ENABLED=${LTO_ENABLED} \
+        -DNATIVE_BUILD=${NATIVE_BUILD}
 
 echo "Building project (${BUILD_TYPE})."
 ninja -C "./build/${BUILD_TYPE}"

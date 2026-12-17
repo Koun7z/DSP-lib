@@ -16,6 +16,12 @@ if(LTO_ENABLED)
     set(DSP_LIB_OPTS ${DSP_LIB_OPTS} -flto)
 endif()
 
+if(NATIVE_BUILD)
+    set(DSP_LIB_OPTS ${DSP_LIB_OPTS} -march=native -mtune=native)
+else()
+    set(DSP_LIB_OPTS ${DSP_LIB_OPTS} -march=x86-64-v2 -mtune=generic)
+endif()
+
 target_compile_options(DSP-lib PRIVATE
     ${DSP_LIB_OPTS}
 )
@@ -103,6 +109,12 @@ target_compile_options(dsp-bench PRIVATE
     $<$<CONFIG:Release>:-O3 -DNDEBUG >
 )
 
+if(NATIVE_BUILD)
+    target_compile_options(dsp-bench PRIVATE -march=native -mtune=native)
+else()
+    target_compile_options(dsp-bench PRIVATE -march=x86-64-v2 -mtune=generic)
+endif()
+
 target_link_libraries(dsp-bench PRIVATE
     DSP-lib
     ${CHECK_LIBRARIES}
@@ -127,6 +139,7 @@ target_include_directories(ahrs-run PRIVATE
 target_compile_options(ahrs-run PRIVATE
     ${CHECK_CFLAGS_OTHER}
     -Wall -Wextra
+    -march=native -mtune=native
     $<$<CONFIG:Debug>:-O0 -g>
     $<$<CONFIG:Release>:-O3 -DNDEBUG >
 )
