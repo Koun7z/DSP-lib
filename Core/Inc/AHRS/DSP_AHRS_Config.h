@@ -1,0 +1,8 @@
+#ifndef DSP_AHRS_CONFIG_H__
+#define DSP_AHRS_CONFIG_H__
+
+#ifndef DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH
+#  define DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH 1
+#endif
+
+#endif /* DSP_AHRS_CONFIG_H__ */

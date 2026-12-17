@@ -144,7 +144,7 @@ void DSP_AHRS_Madgwick_UpdateMARG_f32(DSP_AHRS_Madgwick_Instance_f32* filter, DS
     const float m_j = mag_data[1];
     const float m_k = mag_data[2];
 
-    DSP_QT_RotateVector_f32(mag_data, mag_data, &data->AttitudeEstimate);
+    DSP_QT_RotateVector_f32(mag_data, &data->AttitudeEstimate);
     const float h_i = mag_data[0];
     const float h_j = mag_data[1];
     const float h_k = mag_data[2];

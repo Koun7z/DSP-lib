@@ -72,7 +72,7 @@ void DSP_AHRS_Mahony_UpdateIMU_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AHR
     const float a_k      = acc_data[2];
 
     float g_pred[3] = {0.0f, 0.0f, 1.0f};
-    DSP_QT_RotateVectorInv_f32(g_pred, g_pred, &data->AttitudeEstimate);
+    DSP_QT_RotateVectorInv_f32(g_pred, &data->AttitudeEstimate);
 
     const float gain_mult = DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
     const float kp_acc    = gain_mult * filter->Kp;
@@ -124,7 +124,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
     const float b_k = mag_data[2];
 
     float b_pred[3] = {data->MagRef[0], data->MagRef[1], data->MagRef[2]};
-    DSP_QT_RotateVectorInv_f32(b_pred, b_pred, &data->AttitudeEstimate);
+    DSP_QT_RotateVectorInv_f32(b_pred, &data->AttitudeEstimate);
 
     // Cross product between measured and predicted magnetic vector
     float omega_m[3];
@@ -148,7 +148,7 @@ void DSP_AHRS_Mahony_UpdateMARG_f32(DSP_AHRS_Mahony_Instance_f32* filter, DSP_AH
                            * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
 
         float g_pred[3] = {0.0f, 0.0f, 1.0f};
-        DSP_QT_RotateVectorInv_f32(g_pred, g_pred, &data->AttitudeEstimate);
+        DSP_QT_RotateVectorInv_f32(g_pred, &data->AttitudeEstimate);
 
         // Cross product between measured and predicted gravity vector
         omega_m[0] += kp_acc * (a_j * g_pred[2] - a_k * g_pred[1]);

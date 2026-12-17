@@ -6,19 +6,26 @@
 #include <stddef.h>
 #include <math.h>
 
+static inline void DSP_Vec3_Copy_f32(float* __restrict dst, const float* __restrict src)
+{
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+}
+
 static inline float DSP_Vec3_Norm_f32(const float* vec)
 {
     return sqrtf(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }
 
-static inline float DSP_Vec3_SquaredNorm_f32(const float* vec)
+static inline float DSP_Vec3_SquareNorm_f32(const float* vec)
 {
     return vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
 }
 
 static inline float DSP_Vec3_Normalize_f32(float* vec)
 {
-    const float sq_norm = DSP_Vec3_SquaredNorm_f32(vec);
+    const float sq_norm = DSP_Vec3_SquareNorm_f32(vec);
 
     if(sq_norm < DSP_NORM_EPSILON_F32 * DSP_NORM_EPSILON_F32)
     {
@@ -59,19 +66,27 @@ static inline void DSP_Vec3_Cross_f32(float* __restrict result, const float* a, 
 /*
 ** Double precision implementations
 */
+
+static inline void DSP_Vec3_Copy_f64(double* __restrict dst, const double* __restrict src)
+{
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+}
+
 static inline double DSP_Vec3_Norm_f64(const double* vec)
 {
     return sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }
 
-static inline double DSP_Vec3_SquaredNorm_f64(const double* vec)
+static inline double DSP_Vec3_SquareNorm_f64(const double* vec)
 {
     return vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
 }
 
 static inline double DSP_Vec3_Normalize_f64(double* vec)
 {
-    const double sq_norm = DSP_Vec3_SquaredNorm_f64(vec);
+    const double sq_norm = DSP_Vec3_SquareNorm_f64(vec);
 
     if(sq_norm < DSP_NORM_EPSILON_F64 * DSP_NORM_EPSILON_F64)
     {

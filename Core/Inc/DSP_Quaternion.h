@@ -133,42 +133,39 @@ static inline void DSP_QT_Conjugate_f32(DSP_Quaternion_f32* dst, const DSP_Quate
 float DSP_QT_Norm_f32(const DSP_Quaternion_f32* q);
 
 /**
- * @brief		Performs quaternion normalization and puts the resulting unit quaternion into dst output parameter.
+ * @brief		Normalizes quaternion q in place. Returns the norm of the quaternion before normalization.
  *
  *				dst = q / ||q||
  *
- * @param[out] *dst  Operation output
- * @param[in]  *q    Input quaternion
+ * @param[in]  *q     Input quaternion
  * @retval     float  Quaternion norm
  */
 float DSP_QT_Normalize_f32(DSP_Quaternion_f32* q);
 
 /**
- * @brief		Rotates a 3d vector v by a unit quaternion q.
+ * @brief		Rotates a 3d vector v in place by a unit quaternion q.
  *
- *			    - Both dst and v are 3 element float arrays
+ *			    - v is a 3 element float array
  *
- * @param[out] *dst  Rotated output vector
- * @param[in]  *v    Input vector
- * @param[in]  *q	 Input unit quaternion
+ * @param[inout] *v  Input vector
+ * @param[in]    *q  Input unit quaternion
  */
-void DSP_QT_RotateVector_f32(float* dst, const float* v, const DSP_Quaternion_f32* q);
+void DSP_QT_RotateVector_f32(float* v, const DSP_Quaternion_f32* q);
 
 /**
- * @brief		Rotates a 3d vector v by the inverse of a unit quaternion q.
+ * @brief		Rotates a 3d vector v in place by the inverse of a unit quaternion q.
  *
- *			    - Both dst and v are 3 element float arrays
+ *			    - v is a 3 element float array
  *
- * @param[out] *dst  Rotated output vector
- * @param[in]  *v    Input vector
- * @param[in]  *q	 Input unit quaternion
+ * @param[inout] *v  Input vector
+ * @param[in]    *q	 Input unit quaternion
  */
-void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion_f32* q);
+void DSP_QT_RotateVectorInv_f32(float* v, const DSP_Quaternion_f32* q);
 
 /**
  * @brief	    Converts a unit quaternion, representing a rotation in 3d space
  *				into Euler angles representation in Tait-Bryan convention,
- *				using the body 3-2-1 sequence <=> lab 1-2-3 sequence.
+ *				Intrinsic z-y'-x'' sequence <=> Extrinsic x-y-z sequence
  *
  *				-eulerAngles is a 3 element float array
  *				-eulerAngles = [Roll (x), Pitch (y), Yaw (z)]
@@ -176,12 +173,25 @@ void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion
  * @param[out] *eulerAngles  Roll, Pitch and Yaw as Euler angles in radians
  * @param[in]  *q			 Input unit quaternion representing the rotation
  */
-void DSP_QT_EulerAngles_f32(float* eulerAngles, const DSP_Quaternion_f32* q);
+void DSP_QT_EulerAngles_ZYX_f32(float* eulerAngles, const DSP_Quaternion_f32* q);
+
+/**
+ * @brief	    Converts a unit quaternion, representing a rotation in 3d space
+ *				into Euler angles representation in Tait-Bryan convention,
+ *				Intrinsic x-y'-z'' sequence <=> Extrinsic z-y-x sequence
+ *
+ *				-eulerAngles is a 3 element float array
+ *				-eulerAngles = [Roll (x), Pitch (y), Yaw (z)]
+ *
+ * @param[out] *eulerAngles  Roll, Pitch and Yaw as Euler angles in radians
+ * @param[in]  *q			 Input unit quaternion representing the rotation
+ */
+void DSP_QT_EulerAngles_XYZ_f32(float* eulerAngles, const DSP_Quaternion_f32* q);
 
 /**
  * @brief		Converts a rotation described in Euler angels, in Tait-Bryan convention
- *				into a unit quatetnion representation using
- *				Body 3-2-1 sequence <=> Lab 1-2-3 sequence
+ *				into a unit quaternion representation using
+ *				Intrinsic z-y'-x'' sequence <=> Extrinsic x-y-z sequence
  *
  *				-eulerAngles is a 3 element float array
  *				-eulerAngles = [Roll (x), Pitch (y), Yaw (z)]
@@ -189,7 +199,20 @@ void DSP_QT_EulerAngles_f32(float* eulerAngles, const DSP_Quaternion_f32* q);
  * @param[out] *q            Rotation representation in unit quaternion
  * @param[in]  *eulerAngles  Roll, Pitch and Yaw as float array
  */
-void DSP_QT_EulerToQuaternion_f32(DSP_Quaternion_f32* q, const float* eulerAngles);
+void DSP_QT_EulerToQuaternion_ZYX_f32(DSP_Quaternion_f32* q, const float* eulerAngles);
+
+/**
+ * @brief		Converts a rotation described in Euler angels, in Tait-Bryan convention
+ *				into a unit quaternion representation using
+ *				Intrinsic z-y'-x'' sequence <=> Extrinsic x-y-z sequence
+ *
+ *				-eulerAngles is a 3 element float array
+ *				-eulerAngles = [Roll (x), Pitch (y), Yaw (z)]
+ *
+ * @param[out] *q            Rotation representation in unit quaternion
+ * @param[in]  *eulerAngles  Roll, Pitch and Yaw as float array
+ */
+void DSP_QT_EulerToQuaternion_XYZ_f32(DSP_Quaternion_f32* q, const float* eulerAngles);
 
 /*
 ** Double precision versions of the above functions

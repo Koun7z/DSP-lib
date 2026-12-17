@@ -2,6 +2,7 @@
 
 #include "DSP_Quaternion.h"
 #include "DSP_Constants.h"
+#include "DSP_Vec3.h"
 
 START_TEST(multiplication_test)
 {
@@ -31,7 +32,8 @@ START_TEST(vector_rotation_test)
     float v[3] = {1.0f, 0.0f, 0.0f};
     float y[3];
 
-    DSP_QT_RotateVector_f32(y, v, &q1);
+    DSP_Vec3_Copy_f32(y, v);
+    DSP_QT_RotateVector_f32(y, &q1);
     ck_assert_float_eq_tol(y[0], 0.0f, 1e-6f);
     ck_assert_float_eq_tol(y[1], 1.0f, 1e-6f);
     ck_assert_float_eq_tol(y[2], 0.0f, 1e-6f);

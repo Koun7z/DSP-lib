@@ -37,7 +37,6 @@ static void* init_aqua_filter(const cJSON* cfg)
     DSP_AHRS_AQUA_Instance_f32* filter = malloc(sizeof(*filter));
 
     DSP_AHRS_AQUA_InitIMU_f32(filter, alpha);
-
     DSP_AHRS_AQUA_SetAccCutoff_f32(filter, cutoff_low, cutoff_high);
 
     return filter;

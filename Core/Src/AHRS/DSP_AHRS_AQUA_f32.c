@@ -3,12 +3,15 @@
 //
 
 #include "DSP_AHRS_AQUA.h"
+#include "DSP_AHRS_Config.h"
 
 #include "DSP_AHRS_Common.h"
 #include "DSP_Vec3.h"
 
 #include <math.h>
 #include <float.h>
+
+#include <stdio.h>
 
 int DSP_AHRS_AQUA_InitIMU_f32(DSP_AHRS_AQUA_Instance_f32* filter, const float AccGain)
 {
@@ -54,6 +57,7 @@ void DSP_AHRS_AQUA_SetAccCutoff_f32(DSP_AHRS_AQUA_Instance_f32* filter, float Ac
     {
         filter->AccCutoffLow  = FLT_MAX;
         filter->AccCutoffHigh = FLT_MAX;
+        return;
     }
 
     filter->AccCutoffLow  = AccCutoffLow;
@@ -93,7 +97,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
     // Calculating predicted gravity vector
     float g_pred[3] = {a_i, a_j, a_k};
-    DSP_QT_RotateVector_f32(g_pred, g_pred, &q_gyro);
+    DSP_QT_RotateVector_f32(g_pred, &q_gyro);
 
     // Calculating accelerometer correction
     DSP_Quaternion_f32 delta_q_acc;
@@ -119,9 +123,8 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     // Simple adaptive gain
     float acc_gain = filter->AccGain * dt
                    * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
-    ;
-    const float acc_err = fabsf(acc_norm - 1.0f);
 
+    const float acc_err = fabsf(acc_norm - 1.0f);
     if(acc_err > filter->AccCutoffHigh)
     {
         acc_gain = 0.0f;
@@ -132,6 +135,11 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     }
 
     // Applying gain to accelerometer correction
+
+#if !DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH
+    DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
+    delta_q_acc.r += 1.0f - acc_gain;
+#else
     if(delta_q_acc.r > filter->SLERP_Threshold)
     {
         DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
@@ -147,6 +155,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
         delta_q_acc.r += sinf((1.0f - acc_gain) * omega_slerp) / sin_om;
     }
+#endif
 
     // Applying accelerometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_acc, &q_gyro);
@@ -187,7 +196,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
     // Calculating predicted gravity vector
     float g_pred[3] = {a_i, a_j, a_k};
-    DSP_QT_RotateVector_f32(g_pred, g_pred, &q_gyro);
+    DSP_QT_RotateVector_f32(g_pred, &q_gyro);
 
     // Calculating accelerometer correction
     DSP_Quaternion_f32 delta_q_acc;
@@ -215,6 +224,10 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
                    * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
 
     // Applying gain to accelerometer correction
+#if !DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH
+    DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
+    delta_q_acc.r += 1.0f - acc_gain;
+#else
     if(delta_q_acc.r > filter->SLERP_Threshold)
     {
         DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
@@ -230,6 +243,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
         delta_q_acc.r += sinf((1.0f - acc_gain) * omega_slerp) / sin_om;
     }
+#endif
 
     // Applying accelerometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_acc, &q_gyro);
@@ -249,7 +263,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         data->MagData[1] - data->MagBias[1],
         data->MagData[2] - data->MagBias[2],
     };
-    DSP_QT_RotateVector_f32(l, l, &data->AttitudeEstimate);
+    DSP_QT_RotateVector_f32(l, &data->AttitudeEstimate);
 
     DSP_Quaternion_f32 delta_q_mag;
     const float gamma    = sqrtf(l[0] * l[0] + l[1] * l[1]);
@@ -269,9 +283,13 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_mag.j = 0.0f;
         delta_q_mag.k = -sqrtf(gamma - l[0] * sq_gamma) / (sqrtf(2.0f) * sq_gamma);
     }
-
     const float mag_gain = filter->MagGain * dt;
-    if(delta_q_mag.r > filter->SLERP_Threshold)
+
+#if !DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH
+    DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, mag_gain);
+    delta_q_mag.r += 1.0f - mag_gain;
+#else
+    if(DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH == 0 || delta_q_mag.r > filter->SLERP_Threshold)
     {
         DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, mag_gain);
         delta_q_mag.r += 1.0f - mag_gain;
@@ -286,6 +304,7 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
 
         delta_q_mag.r += sinf((1.0f - mag_gain) * omega_slerp) / sin_om;
     }
+#endif
 
     // Applying magnetometer correction
     DSP_QT_Multiply_f32(&data->AttitudeEstimate, &delta_q_mag, &data->AttitudeEstimate);

@@ -7,8 +7,6 @@
 
 #include <math.h>
 
-#define QT_90DEG_SINGULARITY_THRESHOLD 0.2f
-
 float DSP_QT_Norm_f32(const DSP_Quaternion_f32* q)
 {
     return sqrtf(q->r * q->r + q->i * q->i + q->j * q->j + q->k * q->k);
@@ -37,7 +35,7 @@ float DSP_QT_Normalize_f32(DSP_Quaternion_f32* q)
     return norm;
 }
 
-void DSP_QT_RotateVector_f32(float* dst, const float* v, const DSP_Quaternion_f32* q)
+void DSP_QT_RotateVector_f32(float* v, const DSP_Quaternion_f32* q)
 {
     const float x = v[0];
     const float y = v[1];
@@ -52,12 +50,12 @@ void DSP_QT_RotateVector_f32(float* dst, const float* v, const DSP_Quaternion_f3
     const float c2 = k * x - i * z + r * y;
     const float c3 = i * y - j * x + r * z;
 
-    dst[0] = x + 2.0f * (j * c3 - k * c2);
-    dst[1] = y + 2.0f * (k * c1 - i * c3);
-    dst[2] = z + 2.0f * (i * c2 - j * c1);
+    v[0] = x + 2.0f * (j * c3 - k * c2);
+    v[1] = y + 2.0f * (k * c1 - i * c3);
+    v[2] = z + 2.0f * (i * c2 - j * c1);
 }
 
-void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion_f32* q)
+void DSP_QT_RotateVectorInv_f32(float* v, const DSP_Quaternion_f32* q)
 {
     const float x = v[0];
     const float y = v[1];
@@ -72,49 +70,114 @@ void DSP_QT_RotateVectorInv_f32(float* dst, const float* v, const DSP_Quaternion
     const float c2 = k * x - i * z + r * y;
     const float c3 = i * y - j * x + r * z;
 
-    dst[0] = x + 2.0f * (j * c3 - k * c2);
-    dst[1] = y + 2.0f * (k * c1 - i * c3);
-    dst[2] = z + 2.0f * (i * c2 - j * c1);
+    v[0] = x + 2.0f * (j * c3 - k * c2);
+    v[1] = y + 2.0f * (k * c1 - i * c3);
+    v[2] = z + 2.0f * (i * c2 - j * c1);
 }
 
-// TODO: Untested, most likely broken
-void DSP_QT_EulerAngles_f32(float* eulerAngles, const DSP_Quaternion_f32* q)
+void DSP_QT_EulerAngles_ZYX_f32(float* eulerAngles, const DSP_Quaternion_f32* q)
 {
-    const float sing = q->i * q->j + q->k * q->r;
+    const float w = q->r;
+    const float x = q->i;
+    const float y = q->j;
+    const float z = q->k;
 
-    if(sing > QT_90DEG_SINGULARITY_THRESHOLD)
+    /* R = Rz(yaw) * Ry(pitch) * Rx(roll) */
+
+    /* Roll (x-axis rotation) */
+    const float sinr_cosp = 2.0f * (w * x + y * z);
+    const float cosr_cosp = 1.0f - 2.0f * (x * x + y * y);
+    eulerAngles[0]        = atan2f(sinr_cosp, cosr_cosp);
+
+    /* Pitch (y-axis rotation) */
+    const float sinp = 2.0f * (w * y - z * x);
+    if(sinp >= 1.0f)
     {
-        eulerAngles[2] = 2.0f * atan2f(q->i, q->r);
-        eulerAngles[1] = PI_F32 / 2.0f;
-        eulerAngles[0] = 0.0f;
-        return;
+        eulerAngles[1] = M_PI_2;
     }
-    if(sing < -QT_90DEG_SINGULARITY_THRESHOLD)
+    else if(sinp <= -1.0f)
     {
-        eulerAngles[2] = -2.0f * atan2f(q->i, q->r);
-        eulerAngles[1] = PI_F32 / 2.0f;
-        eulerAngles[0] = 0.0f;
-        return;
+        eulerAngles[1] = -M_PI_2;
+    }
+    else
+    {
+        eulerAngles[1] = asinf(sinp);
     }
 
-    const float sq_qt = 2.0f * (q->r * q->j - q->i * q->k);
-
-    eulerAngles[0] = atan2f(2.0f * (q->r * q->i + q->j * q->k), 1 - 2 * (q->i * q->i + q->j * q->j));
-    eulerAngles[1] = -PI_F32 / 2.0f + 2.0f * atan2f(sqrtf(1.0f + sq_qt), sqrtf(1.0f - sq_qt));
-    eulerAngles[2] = atan2f(2.0f * (q->r * q->k + q->i * q->j), 1.0f - 2.0f * (q->j * q->j + q->k * q->k));
+    /* Yaw (z-axis rotation) */
+    const float siny_cosp = 2.0f * (w * z + x * y);
+    const float cosy_cosp = 1.0f - 2.0f * (y * y + z * z);
+    eulerAngles[2]        = atan2f(siny_cosp, cosy_cosp);
 }
 
-void DSP_QT_EulerToQuaternion_f32(DSP_Quaternion_f32* q, const float* eulerAngles)
+void DSP_QT_EulerAngles_XYZ_f32(float* eulerAngles, const DSP_Quaternion_f32* q)
 {
-    const float cosX = cosf(eulerAngles[0] * 0.5f);
-    const float sinX = sinf(eulerAngles[0] * 0.5f);
-    const float cosY = cosf(eulerAngles[1] * 0.5f);
-    const float sinY = sinf(eulerAngles[1] * 0.5f);
-    const float cosZ = cosf(eulerAngles[2] * 0.5f);
-    const float sinZ = sinf(eulerAngles[2] * 0.5f);
+    const float w = q->r;
+    const float x = q->i;
+    const float y = q->j;
+    const float z = q->k;
 
-    q->r = cosX * cosY * cosZ + sinX * sinY * sinZ;
-    q->i = sinX * cosY * cosZ - cosX * sinY * sinZ;
-    q->j = cosX * sinY * cosZ + sinX * cosY * sinZ;
-    q->k = cosX * cosY * sinZ - sinX * sinY * cosZ;
+    /* R = Rx(roll) * Ry(pitch) * Rz(yaw)
+     *
+     *     | cp*cy             -cp*sy             sp     |
+     * R = | cr*sy+sr*sp*cy     cr*cy-sr*sp*sy   -sr*cp  |
+     *     | sr*sy-cr*sp*cy     sr*cy+cr*sp*sy    cr*cp  |
+     */
+
+    /* Roll (x-axis rotation) */
+    const float sinr_cosp = 2.0f * (w * x - y * z);
+    const float cosr_cosp = 1.0f - 2.0f * (x * x + y * y);
+    eulerAngles[0]        = atan2f(sinr_cosp, cosr_cosp);
+
+    /* Pitch (y-axis rotation)  */
+    const float sinp = 2.0f * (w * y + x * z);
+    if(sinp >= 1.0f)
+    {
+        eulerAngles[1] = M_PI_2;
+    }
+    else if(sinp <= -1.0f)
+    {
+        eulerAngles[1] = -M_PI_2;
+    }
+    else
+    {
+        eulerAngles[1] = asinf(sinp);
+    }
+
+    /* Yaw (z-axis rotation) */
+    const float siny_cosp = 2.0f * (w * z - x * y);
+    const float cosy_cosp = 1.0f - 2.0f * (y * y + z * z);
+    eulerAngles[2]        = atan2f(siny_cosp, cosy_cosp);
+}
+
+void DSP_QT_EulerToQuaternion_ZYX_f32(DSP_Quaternion_f32* q, const float* eulerAngles)
+{
+    /* q = qz(yaw) * qy(pitch) * qx(roll) */
+    const float cr = cosf(eulerAngles[0] * 0.5f);
+    const float sr = sinf(eulerAngles[0] * 0.5f);
+    const float cp = cosf(eulerAngles[1] * 0.5f);
+    const float sp = sinf(eulerAngles[1] * 0.5f);
+    const float cy = cosf(eulerAngles[2] * 0.5f);
+    const float sy = sinf(eulerAngles[2] * 0.5f);
+
+    q->r = cr * cp * cy + sr * sp * sy;
+    q->i = sr * cp * cy - cr * sp * sy;
+    q->j = cr * sp * cy + sr * cp * sy;
+    q->k = cr * cp * sy - sr * sp * cy;
+}
+
+void DSP_QT_EulerToQuaternion_XYZ_f32(DSP_Quaternion_f32* q, const float* eulerAngles)
+{
+    /* q = qx(roll) * qy(pitch) * qz(yaw) */
+    const float cr = cosf(eulerAngles[0] * 0.5f);
+    const float sr = sinf(eulerAngles[0] * 0.5f);
+    const float cp = cosf(eulerAngles[1] * 0.5f);
+    const float sp = sinf(eulerAngles[1] * 0.5f);
+    const float cy = cosf(eulerAngles[2] * 0.5f);
+    const float sy = sinf(eulerAngles[2] * 0.5f);
+
+    q->r = cr * cp * cy - sr * sp * sy;
+    q->i = sr * cp * cy + cr * sp * sy;
+    q->j = cr * sp * cy - sr * cp * sy;
+    q->k = cr * cp * sy + sr * sp * cy;
 }

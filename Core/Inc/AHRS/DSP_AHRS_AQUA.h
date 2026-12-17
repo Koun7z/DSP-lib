@@ -13,9 +13,9 @@ typedef struct
 {
     float AccGain;
     float MagGain;
-    float SLERP_Threshold;
     float AccCutoffLow;   // Start decreasing acc gain from this point
     float AccCutoffHigh;  // Zero acc gain from this point
+    float SLERP_Threshold;
 } DSP_AHRS_AQUA_Instance_f32;
 
 int DSP_AHRS_AQUA_InitIMU_f32(DSP_AHRS_AQUA_Instance_f32* filter, float AccGain);
