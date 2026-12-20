@@ -11,8 +11,6 @@
 #include <math.h>
 #include <float.h>
 
-#include <stdio.h>
-
 int DSP_AHRS_AQUA_InitIMU_f32(DSP_AHRS_AQUA_Instance_f32* filter, const float AccGain)
 {
     filter->AccGain         = AccGain;
@@ -124,18 +122,7 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
     float acc_gain = filter->AccGain * dt
                    * DSP_AHRS_GainFactor_f32(acc_norm, filter->AccCutoffLow, filter->AccCutoffHigh);
 
-    const float acc_err = fabsf(acc_norm - 1.0f);
-    if(acc_err > filter->AccCutoffHigh)
-    {
-        acc_gain = 0.0f;
-    }
-    else if(acc_err > filter->AccCutoffLow)
-    {
-        acc_gain *= (filter->AccCutoffHigh - acc_err) / (filter->AccCutoffHigh - filter->AccCutoffLow);
-    }
-
     // Applying gain to accelerometer correction
-
 #if !DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH
     DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, acc_gain);
     delta_q_acc.r += 1.0f - acc_gain;

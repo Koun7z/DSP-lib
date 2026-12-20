@@ -156,11 +156,12 @@ int DSP_AHRS_EKF_SetMagCov_f32(DSP_AHRS_EKF_Instance_f32* filter, const float ma
 
 void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_DataInstance_f32* data, float dt)
 {
-    const float p = data->GyroData[0];
-    const float q = data->GyroData[1];
-    const float r = data->GyroData[2];
+    const float p = data->GyroData[0] - data->GyroBias[0];
+    const float q = data->GyroData[1] - data->GyroBias[1];
+    const float r = data->GyroData[2] - data->GyroBias[2];
 
-    float acc_data[3] = {data->AccData[0], data->AccData[1], data->AccData[2]};
+    float acc_data[3] = {data->AccData[0] - data->AccBias[0], data->AccData[1] - data->AccBias[1],
+                         data->AccData[2] - data->AccBias[2],};
     DSP_Vector_Normalize_f32(acc_data, 3);
 
     const float a_i = acc_data[0];
