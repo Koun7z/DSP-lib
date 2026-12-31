@@ -5,41 +5,41 @@
 
 void DSP_AHRS_DataInit_f32(DSP_AHRS_DataInstance_f32* data)
 {
-    data->GyroData[0] = 0.0f;
-    data->GyroData[1] = 0.0f;
-    data->GyroData[2] = 0.0f;
+    data->gyro_data[0] = 0.0f;
+    data->gyro_data[1] = 0.0f;
+    data->gyro_data[2] = 0.0f;
 
-    data->GyroBias[0] = 0.0f;
-    data->GyroBias[1] = 0.0f;
-    data->GyroBias[2] = 0.0f;
+    data->gyro_bias[0] = 0.0f;
+    data->gyro_bias[1] = 0.0f;
+    data->gyro_bias[2] = 0.0f;
 
-    data->AccData[0] = 0.0f;
-    data->AccData[1] = 0.0f;
-    data->AccData[2] = 1.0f;
+    data->acc_data[0] = 0.0f;
+    data->acc_data[1] = 0.0f;
+    data->acc_data[2] = 1.0f;
 
-    data->AccBias[0] = 0.0f;
-    data->AccBias[1] = 0.0f;
-    data->AccBias[2] = 0.0f;
+    data->acc_bias[0] = 0.0f;
+    data->acc_bias[1] = 0.0f;
+    data->acc_bias[2] = 0.0f;
 
-    data->MagData[0] = 1.0f;
-    data->MagData[1] = 0.0f;
-    data->MagData[2] = 0.0f;
+    data->mag_data[0] = 1.0f;
+    data->mag_data[1] = 0.0f;
+    data->mag_data[2] = 0.0f;
 
-    data->MagBias[0] = 0.0f;
-    data->MagBias[1] = 0.0f;
-    data->MagBias[2] = 0.0f;
+    data->mag_bias[0] = 0.0f;
+    data->mag_bias[1] = 0.0f;
+    data->mag_bias[2] = 0.0f;
 
-    data->MagRef[0] = 1.0f;
-    data->MagRef[1] = 0.0f;
-    data->MagRef[2] = 0.0f;
+    data->mag_ref[0] = 1.0f;
+    data->mag_ref[1] = 0.0f;
+    data->mag_ref[2] = 0.0f;
 
-    data->AttitudeEstimate = (DSP_Quaternion_f32) {
+    data->attitude_estimate = (DSP_Quaternion_f32) {
         {1, 0, 0, 0},
     };  // Identity quaternion
 
-    data->_gyroFilters = NULL;
-    data->_accFilters  = NULL;
-    data->_magFilters  = NULL;
+    data->_gyro_filters = NULL;
+    data->_acc_filters  = NULL;
+    data->_mag_filters  = NULL;
 }
 
 void DSP_AHRS_InitAttitude_IMU_f32(DSP_AHRS_DataInstance_f32* data, const float accData[3])
@@ -58,11 +58,11 @@ void DSP_AHRS_InitAttitude_IMU_f32(DSP_AHRS_DataInstance_f32* data, const float 
     const float m_D = m_k;
 
 
-    data->AttitudeEstimate.r = -a_j * (m_N + m_i) + a_i * m_j;
-    data->AttitudeEstimate.i = (a_k - 1.0f) * (m_N + m_i) + a_i * (m_D - m_k);
-    data->AttitudeEstimate.j = m_j * (a_k - 1.0f) + a_j * (m_D - m_k);
-    data->AttitudeEstimate.k = a_k * m_D - a_i * m_N - m_k;
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
+    data->attitude_estimate.r = -a_j * (m_N + m_i) + a_i * m_j;
+    data->attitude_estimate.i = (a_k - 1.0f) * (m_N + m_i) + a_i * (m_D - m_k);
+    data->attitude_estimate.j = m_j * (a_k - 1.0f) + a_j * (m_D - m_k);
+    data->attitude_estimate.k = a_k * m_D - a_i * m_N - m_k;
+    DSP_QT_Normalize_f32(&data->attitude_estimate);
 }
 
 void DSP_AHRS_InitAttitude_MARG_f32(DSP_AHRS_DataInstance_f32* data, const float accData[3], const float magData[3])
@@ -84,82 +84,82 @@ void DSP_AHRS_InitAttitude_MARG_f32(DSP_AHRS_DataInstance_f32* data, const float
     const float m_D = m_k;
 
 
-    data->AttitudeEstimate.r = -a_j * (m_N + m_i) + a_i * m_j;
-    data->AttitudeEstimate.i = (a_k - 1.0f) * (m_N + m_i) + a_i * (m_D - m_k);
-    data->AttitudeEstimate.j = m_j * (a_k - 1.0f) + a_j * (m_D - m_k);
-    data->AttitudeEstimate.k = a_k * m_D - a_i * m_N - m_k;
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
+    data->attitude_estimate.r = -a_j * (m_N + m_i) + a_i * m_j;
+    data->attitude_estimate.i = (a_k - 1.0f) * (m_N + m_i) + a_i * (m_D - m_k);
+    data->attitude_estimate.j = m_j * (a_k - 1.0f) + a_j * (m_D - m_k);
+    data->attitude_estimate.k = a_k * m_D - a_i * m_N - m_k;
+    DSP_QT_Normalize_f32(&data->attitude_estimate);
 }
 
 void DSP_AHRS_SetMagneticReference_f32(DSP_AHRS_DataInstance_f32* data, const float magRef[3])
 {
-    data->MagRef[0] = magRef[0];
-    data->MagRef[1] = magRef[1];
-    data->MagRef[2] = magRef[2];
+    data->mag_ref[0] = magRef[0];
+    data->mag_ref[1] = magRef[1];
+    data->mag_ref[2] = magRef[2];
 }
 
 void DSP_AHRS_SetGyroBias_f32(DSP_AHRS_DataInstance_f32* data, const float gyroBias[3])
 {
-    data->GyroBias[0] = gyroBias[0];
-    data->GyroBias[1] = gyroBias[1];
-    data->GyroBias[2] = gyroBias[2];
+    data->gyro_bias[0] = gyroBias[0];
+    data->gyro_bias[1] = gyroBias[1];
+    data->gyro_bias[2] = gyroBias[2];
 }
 
 void DSP_AHRS_SetAccBias_f32(DSP_AHRS_DataInstance_f32* data, const float accBias[3])
 {
-    data->AccBias[0] = accBias[0];
-    data->AccBias[1] = accBias[1];
-    data->AccBias[2] = accBias[2];
+    data->acc_bias[0] = accBias[0];
+    data->acc_bias[1] = accBias[1];
+    data->acc_bias[2] = accBias[2];
 }
 
 void DSP_AHRS_SetMagBias_f32(DSP_AHRS_DataInstance_f32* data, const float magBias[3])
 {
-    data->MagBias[0] = magBias[0];
-    data->MagBias[1] = magBias[1];
-    data->MagBias[2] = magBias[2];
+    data->mag_bias[0] = magBias[0];
+    data->mag_bias[1] = magBias[1];
+    data->mag_bias[2] = magBias[2];
 }
 
 void DSP_AHRS_AddGyroFilters_f32(DSP_AHRS_DataInstance_f32* data, DSP_IIR_RT_Instance_f32 gyroFilter[3])
 {
-    data->_gyroFilters = gyroFilter;
+    data->_gyro_filters = gyroFilter;
 }
 
 void DSP_AHRS_AddAccFilters_f32(DSP_AHRS_DataInstance_f32* data, DSP_IIR_RT_Instance_f32 accFilter[3])
 {
-    data->_accFilters = accFilter;
+    data->_acc_filters = accFilter;
 }
 
 void DSP_AHRS_AddMagFilters_f32(DSP_AHRS_DataInstance_f32* data, DSP_IIR_RT_Instance_f32 magFilter[3])
 {
-    data->_magFilters = magFilter;
+    data->_mag_filters = magFilter;
 }
 
 void DSP_AHRS_UpdateFilterGyroData_f32(DSP_AHRS_DataInstance_f32* data, const float gyroData[3])
 {
-    DSP_ASSERT(data->_gyroFilters);
+    DSP_ASSERT(data->_gyro_filters);
 
     for(size_t i = 0; i < 3; i++)
     {
-        data->GyroData[i] = DSP_IIR_RT_Update_f32(&data->_gyroFilters[i], gyroData[i]);
+        data->gyro_data[i] = DSP_IIR_RT_Update_f32(&data->_gyro_filters[i], gyroData[i]);
     }
 }
 
 void DSP_AHRS_UpdateFilterAccData_f32(DSP_AHRS_DataInstance_f32* data, const float accData[3])
 {
-    DSP_ASSERT(data->_accFilters);
+    DSP_ASSERT(data->_acc_filters);
 
     for(size_t i = 0; i < 3; i++)
     {
-        data->AccData[i] = DSP_IIR_RT_Update_f32(&data->_accFilters[i], accData[i]);
+        data->acc_data[i] = DSP_IIR_RT_Update_f32(&data->_acc_filters[i], accData[i]);
     }
 }
 
 void DSP_AHRS_UpdateFilterMagData_f32(DSP_AHRS_DataInstance_f32* data, const float magData[3])
 {
-    DSP_ASSERT(data->_magFilters);
+    DSP_ASSERT(data->_mag_filters);
 
     for(size_t i = 0; i < 3; i++)
     {
-        data->MagData[i] = DSP_IIR_RT_Update_f32(&data->_magFilters[i], magData[i]);
+        data->mag_data[i] = DSP_IIR_RT_Update_f32(&data->_mag_filters[i], magData[i]);
     }
 }

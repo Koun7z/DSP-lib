@@ -14,10 +14,10 @@
 typedef struct
 {
     // PID Config
-    float A[3];
+    float _a[3];
 
     // PID State
-    float _prevErr[2];
+    float _prev_err[2];
     float output;
 } DSP_SimplePID_Instance_f32;
 
@@ -53,17 +53,17 @@ typedef struct
     float K;           // Proportional gain
     float Ki;          // Integral gain
     float Kd[2];       // Differential gain
-    float K_SP_Ratio;  // Proportional SP ratio (default = 1)
-    float D_SP_Ratio;  // Differential SP ratio (default = 1)
-    float OutMax;      // Maximum output
-    float OutMin;      // Minimum output
-    float Int_Rst_T;   // Integral windup reset time
+    float K_sp_ratio;  // Proportional SP ratio (default = 1)
+    float D_sp_ratio;  // Differential SP ratio (default = 1)
+    float out_max;      // Maximum output
+    float out_min;      // Minimum output
+    float int_rst_t;   // Integral windup reset time
 
     // PID State
-    float _integralState;  // Current integral value
-    float _prevDiff;       // Previous differential output
-    float _prevPV;         // Previous process value
-    float _prevSP;         // Previous set point
+    float _integral_state;  // Current integral value
+    float _prev_diff;       // Previous differential output
+    float _prev_pv;         // Previous process value
+    float _prev_sp;         // Previous set point
 } DSP_PID_Instance_f32;
 
 /**
@@ -183,17 +183,17 @@ typedef struct
     double K;           // Proportional gain
     double Ki;          // Integral gain
     double Kd[2];       // Differential gain
-    double K_SP_Ratio;  // Proportional SP ratio (default = 1)
-    double D_SP_Ratio;  // Differential SP ratio (default = 1)
-    double OutMax;      // Maximum output
-    double OutMin;      // Minimum output
-    double Int_Rst_T;   // Integral windup reset time
+    double K_sp_ratio;  // Proportional SP ratio (default = 1)
+    double D_sp_ratio;  // Differential SP ratio (default = 1)
+    double out_max;      // Maximum output
+    double out_min;      // Minimum output
+    double int_rst_t;   // Integral windup reset time
 
     // PID State
-    double _integralState;  // Current integral value
-    double _prevDiff;       // Previous differential output
-    double _prevPV;         // Previous process value
-    double _prevSP;         // Previous set point
+    double _integral_state;  // Current integral value
+    double _prev_diff;       // Previous differential output
+    double _prev_pv;         // Previous process value
+    double _prev_sp;         // Previous set point
 } DSP_PID_Instance_f64;
 
 /**

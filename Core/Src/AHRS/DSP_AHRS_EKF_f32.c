@@ -18,8 +18,8 @@ int DSP_AHRS_EKF_InitIMU_f32(DSP_AHRS_EKF_Instance_f32* filter,
     {
         for(size_t j = 0; j < 3; j++)
         {
-            filter->GyroNoise[i * 3 + j] = gyroNoise[i * 3 + j];
-            filter->AccNoise[i * 3 + j]  = accNoise[i * 3 + j];
+            filter->gyro_noise[i * 3 + j] = gyroNoise[i * 3 + j];
+            filter->acc_noise[i * 3 + j]  = accNoise[i * 3 + j];
 
             // Enforce symmetry of noise covariance matrices
             if(gyroNoise[i * 3 + j] != gyroNoise[j * 3 + i])
@@ -56,8 +56,8 @@ int DSP_AHRS_EKF_InitMARG_f32(DSP_AHRS_EKF_Instance_f32* filter,
     {
         for(size_t j = 0; j < 3; j++)
         {
-            filter->GyroNoise[i * 3 + j] = gyroNoise[i * 3 + j];
-            filter->AccNoise[i * 3 + j]  = accNoise[i * 3 + j];
+            filter->gyro_noise[i * 3 + j] = gyroNoise[i * 3 + j];
+            filter->acc_noise[i * 3 + j]  = accNoise[i * 3 + j];
 
             // Enforce symmetry of noise covariance matrices
             if(gyroNoise[i * 3 + j] != gyroNoise[j * 3 + i])
@@ -72,7 +72,7 @@ int DSP_AHRS_EKF_InitMARG_f32(DSP_AHRS_EKF_Instance_f32* filter,
 
             if(magNoise != NULL)
             {
-                filter->MagNoise[i * 3 + j] = magNoise[i * 3 + j];
+                filter->mag_noise[i * 3 + j] = magNoise[i * 3 + j];
 
                 if(magNoise[i * 3 + j] != magNoise[j * 3 + i])
                 {
@@ -100,7 +100,7 @@ int DSP_AHRS_EKF_SetGyroCov_f32(DSP_AHRS_EKF_Instance_f32* filter, const float g
     {
         for(size_t j = 0; j < 3; j++)
         {
-            filter->GyroNoise[i * 3 + j] = gyroNoise[i * 3 + j];
+            filter->gyro_noise[i * 3 + j] = gyroNoise[i * 3 + j];
 
             // Enforce symmetry of noise covariance matrices
             if(gyroNoise[i * 3 + j] != gyroNoise[j * 3 + i])
@@ -121,7 +121,7 @@ int DSP_AHRS_EKF_SetAccCov_f32(DSP_AHRS_EKF_Instance_f32* filter, const float ac
     {
         for(size_t j = 0; j < 3; j++)
         {
-            filter->AccNoise[i * 3 + j] = accNoise[i * 3 + j];
+            filter->acc_noise[i * 3 + j] = accNoise[i * 3 + j];
 
             // Enforce symmetry of noise covariance matrices
             if(accNoise[i * 3 + j] != accNoise[j * 3 + i])
@@ -142,7 +142,7 @@ int DSP_AHRS_EKF_SetMagCov_f32(DSP_AHRS_EKF_Instance_f32* filter, const float ma
     {
         for(size_t j = 0; j < 3; j++)
         {
-            filter->MagNoise[i * 3 + j] = magNoise[i * 3 + j];
+            filter->mag_noise[i * 3 + j] = magNoise[i * 3 + j];
 
             // Enforce symmetry of noise covariance matrices
             if(magNoise[i * 3 + j] != magNoise[j * 3 + i])
@@ -156,12 +156,15 @@ int DSP_AHRS_EKF_SetMagCov_f32(DSP_AHRS_EKF_Instance_f32* filter, const float ma
 
 void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_DataInstance_f32* data, float dt)
 {
-    const float p = data->GyroData[0] - data->GyroBias[0];
-    const float q = data->GyroData[1] - data->GyroBias[1];
-    const float r = data->GyroData[2] - data->GyroBias[2];
+    assert(filter && data);
+    assert(dt > 0.0f);
 
-    float acc_data[3] = {data->AccData[0] - data->AccBias[0], data->AccData[1] - data->AccBias[1],
-                         data->AccData[2] - data->AccBias[2],};
+    const float p = data->gyro_data[0] - data->gyro_bias[0];
+    const float q = data->gyro_data[1] - data->gyro_bias[1];
+    const float r = data->gyro_data[2] - data->gyro_bias[2];
+
+    float acc_data[3] = {data->acc_data[0] - data->acc_bias[0], data->acc_data[1] - data->acc_bias[1],
+                         data->acc_data[2] - data->acc_bias[2],};
     DSP_Vector_Normalize_f32(acc_data, 3);
 
     const float a_i = acc_data[0];
@@ -172,11 +175,11 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
     const DSP_Quaternion_f32 omega_l = {.r = 0.0f, .i = p, .j = q, .k = r};
 
     DSP_Quaternion_f32 delta_q_gyro;
-    DSP_QT_Multiply_f32(&delta_q_gyro, &data->AttitudeEstimate, &omega_l);
+    DSP_QT_Multiply_f32(&delta_q_gyro, &data->attitude_estimate, &omega_l);
     DSP_QT_Scale_f32(&delta_q_gyro, &delta_q_gyro, 0.5f * dt);
 
     DSP_Quaternion_f32 q_gyro;
-    DSP_QT_Add_f32(&q_gyro, &data->AttitudeEstimate, &delta_q_gyro);
+    DSP_QT_Add_f32(&q_gyro, &data->attitude_estimate, &delta_q_gyro);
     DSP_QT_Normalize_f32(&q_gyro);
 
     /*
@@ -200,15 +203,15 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
 
     // clang-format off
     float W[4 * 3] = {
-       -dt_2 * data->AttitudeEstimate.i, -dt_2 * data->AttitudeEstimate.j, -dt_2 * data->AttitudeEstimate.k,
-        dt_2 * data->AttitudeEstimate.r, -dt_2 * data->AttitudeEstimate.k,  dt_2 * data->AttitudeEstimate.j,
-        dt_2 * data->AttitudeEstimate.k,  dt_2 * data->AttitudeEstimate.r, -dt_2 * data->AttitudeEstimate.i,
-       -dt_2 * data->AttitudeEstimate.j,  dt_2 * data->AttitudeEstimate.i,  dt_2 * data->AttitudeEstimate.r,
+       -dt_2 * data->attitude_estimate.i, -dt_2 * data->attitude_estimate.j, -dt_2 * data->attitude_estimate.k,
+        dt_2 * data->attitude_estimate.r, -dt_2 * data->attitude_estimate.k,  dt_2 * data->attitude_estimate.j,
+        dt_2 * data->attitude_estimate.k,  dt_2 * data->attitude_estimate.r, -dt_2 * data->attitude_estimate.i,
+       -dt_2 * data->attitude_estimate.j,  dt_2 * data->attitude_estimate.i,  dt_2 * data->attitude_estimate.r,
     };
     // clang-format on
 
     float Q[4 * 4];
-    DSP_Matrix_InlineSandwichMultiply_f32(Q, W, filter->GyroNoise, 4, 3);
+    DSP_Matrix_InlineSandwichMultiply_f32(Q, W, filter->gyro_noise, 4, 3);
 
     // P_t = F * P * F^T + Q
     float P_hat[16];
@@ -244,7 +247,7 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
     // S[3x3]
     float S[3 * 3];
     DSP_Matrix_InlineSandwichMultiply_f32(S, H, P_hat, 3, 4);
-    DSP_Matrix_AddInplace_f32(S, filter->AccNoise, 3, 3);
+    DSP_Matrix_AddInplace_f32(S, filter->acc_noise, 3, 3);
 
     // K[4x3]
     // K = P * H^T * S^-1
@@ -265,9 +268,9 @@ void DSP_AHRS_EKF_UpdateIMU_f32(DSP_AHRS_EKF_Instance_f32* filter, DSP_AHRS_Data
     }
 
     // q = q + K * y
-    DSP_Matrix_Multiply_f32((float*)&data->AttitudeEstimate, K, 4, 3, y, 1);
-    DSP_Matrix_AddInplace_f32((float*)&data->AttitudeEstimate, (float*)&q_gyro, 4, 1);
-    DSP_QT_Normalize_f32(&data->AttitudeEstimate);
+    DSP_Matrix_Multiply_f32((float*)&data->attitude_estimate, K, 4, 3, y, 1);
+    DSP_Matrix_AddInplace_f32((float*)&data->attitude_estimate, (float*)&q_gyro, 4, 1);
+    DSP_QT_Normalize_f32(&data->attitude_estimate);
 
     // P = (I - K * H) * P
     float KH[4 * 4];

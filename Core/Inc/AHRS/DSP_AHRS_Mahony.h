@@ -5,11 +5,11 @@
 
 typedef struct
 {
-    float Kp;
-    float Ki;
+    float k_p;
+    float k_I;
 
-    float AccCutoffLow;
-    float AccCutoffHigh;
+    float acc_cutoff_low;
+    float acc_cutoff_high;
 
     float _k_a;
     float _k_m;

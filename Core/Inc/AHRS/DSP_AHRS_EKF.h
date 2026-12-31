@@ -7,9 +7,9 @@
 
 typedef struct
 {
-    float GyroNoise[3 * 3];
-    float AccNoise[3 * 3];
-    float MagNoise[3 * 3];
+    float gyro_noise[3 * 3];
+    float acc_noise[3 * 3];
+    float mag_noise[3 * 3];
 
     float _P[4 * 4];
 } DSP_AHRS_EKF_Instance_f32;

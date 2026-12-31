@@ -180,14 +180,14 @@ void run_filter_test(filter_test_t* filter,
     filter->ctx = filter->init(filter_cfg);
 
     float last_t = -test_data[1].t;
-    memcpy(&data.AttitudeEstimate, &test_data[0].AttitudeReference, sizeof(DSP_Quaternion_f32));
+    memcpy(&data.attitude_estimate, &test_data[0].AttitudeReference, sizeof(DSP_Quaternion_f32));
 
-    if(DSP_QT_Norm_f32(&data.AttitudeEstimate) < 1e-6f)
+    if(DSP_QT_Norm_f32(&data.attitude_estimate) < 1e-6f)
     {
-        data.AttitudeEstimate.r = 1.0f;
-        data.AttitudeEstimate.i = 0.0f;
-        data.AttitudeEstimate.j = 0.0f;
-        data.AttitudeEstimate.k = 0.0f;
+        data.attitude_estimate.r = 1.0f;
+        data.attitude_estimate.i = 0.0f;
+        data.attitude_estimate.j = 0.0f;
+        data.attitude_estimate.k = 0.0f;
     }
 
     for(size_t i = 0; i < cnt; i++)
@@ -198,13 +198,13 @@ void run_filter_test(filter_test_t* filter,
 
         filter->update(filter->ctx, &data, test_data[i].t - last_t);
         last_t = test_data[i].t;
-        fprintf(fw, "%.12f,%.12f,%.12f,%.12f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i,
-                data.AttitudeEstimate.j, data.AttitudeEstimate.k);
+        fprintf(fw, "%.12f,%.12f,%.12f,%.12f\n", data.attitude_estimate.r, data.attitude_estimate.i,
+                data.attitude_estimate.j, data.attitude_estimate.k);
     }
 
     if(print)
     {
-        printf("Bias x: %f, Bias y: %f, Bias z: %f\n", data.GyroBias[0], data.GyroBias[1], data.GyroBias[2]);
+        printf("Bias x: %f, Bias y: %f, Bias z: %f\n", data.gyro_bias[0], data.gyro_bias[1], data.gyro_bias[2]);
     }
     free(filter->ctx);
     fclose(fw);

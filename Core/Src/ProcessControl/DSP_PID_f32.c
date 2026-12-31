@@ -5,16 +5,16 @@
 
 static inline void pid_internal_default(DSP_PID_Instance_f32* pid)
 {
-    pid->K_SP_Ratio = 1.0f;
-    pid->D_SP_Ratio = 1.0f;
-    pid->Int_Rst_T  = 0.0f;
-    pid->OutMax     = FLT_MAX;
-    pid->OutMin     = -FLT_MAX;
+    pid->K_sp_ratio = 1.0f;
+    pid->D_sp_ratio = 1.0f;
+    pid->int_rst_t  = 0.0f;
+    pid->out_max     = FLT_MAX;
+    pid->out_min     = -FLT_MAX;
 
-    pid->_prevPV        = 0.0f;
-    pid->_prevSP        = 0.0f;
-    pid->_prevDiff      = 0.0f;
-    pid->_integralState = 0.0f;
+    pid->_prev_pv        = 0.0f;
+    pid->_prev_sp        = 0.0f;
+    pid->_prev_diff      = 0.0f;
+    pid->_integral_state = 0.0f;
 }
 
 void DSP_PID_InitStd_f32(DSP_PID_Instance_f32* pid, float Kp, float Ti, float Td, float N, float Ts)
@@ -33,24 +33,24 @@ void DSP_PID_InitParallel_f32(DSP_PID_Instance_f32* pid, float Kp, float Ki, flo
 float DSP_PID_Update_f32(DSP_PID_Instance_f32* pid, const float sp, const float pv)
 {
     // P
-    float out = pid->K * (pid->K_SP_Ratio * sp - pv);
+    float out = pid->K * (pid->K_sp_ratio * sp - pv);
 
     // D
-    const float diff = pid->Kd[0] * pid->_prevDiff
-                     - pid->Kd[1] * (pv - pid->_prevPV - pid->D_SP_Ratio * (sp - pid->_prevSP));
+    const float diff = pid->Kd[0] * pid->_prev_diff
+                     - pid->Kd[1] * (pv - pid->_prev_pv - pid->D_sp_ratio * (sp - pid->_prev_sp));
 
     // I
-    pid->_integralState += pid->Ki * (sp - pv);
+    pid->_integral_state += pid->Ki * (sp - pv);
 
-    out                += diff + pid->_integralState;
-    const float out_lim = DSP_Clamp_f32(out, pid->OutMin, pid->OutMax);
+    out                += diff + pid->_integral_state;
+    const float out_lim = DSP_Clamp_f32(out, pid->out_min, pid->out_max);
 
     // Anti-windup using back-calculation method
-    pid->_integralState -= pid->Int_Rst_T * (out - out_lim);
+    pid->_integral_state -= pid->int_rst_t * (out - out_lim);
 
-    pid->_prevPV   = pv;
-    pid->_prevSP   = sp;
-    pid->_prevDiff = diff;
+    pid->_prev_pv   = pv;
+    pid->_prev_sp   = sp;
+    pid->_prev_diff = diff;
 
     return out_lim;
 }
@@ -91,21 +91,21 @@ void DSP_PID_SetGainsParallel_f32(DSP_PID_Instance_f32* pid, float Kp, float Ki,
 
 void DSP_PID_SetSaturation_f32(DSP_PID_Instance_f32* pid, float min, float max, float Tt, float Ts)
 {
-    pid->Int_Rst_T = Tt == 0.0f ? 0.0f : Ts / Tt;
-    pid->OutMax    = max;
-    pid->OutMin    = min;
+    pid->int_rst_t = Tt == 0.0f ? 0.0f : Ts / Tt;
+    pid->out_max    = max;
+    pid->out_min    = min;
 }
 
 void DSP_PID_SetProportionalRatio_f32(DSP_PID_Instance_f32* pid, float ratio)
 {
-    pid->K_SP_Ratio = DSP_Clamp_f32(ratio, 0.0f, 1.0f);
+    pid->K_sp_ratio = DSP_Clamp_f32(ratio, 0.0f, 1.0f);
 }
 void DSP_PID_SetDifferentialRatio_f32(DSP_PID_Instance_f32* pid, float ratio)
 {
-    pid->D_SP_Ratio = DSP_Clamp_f32(ratio, 0.0f, 1.0f);
+    pid->D_sp_ratio = DSP_Clamp_f32(ratio, 0.0f, 1.0f);
 }
 
 void DSP_PID_Reset_f32(DSP_PID_Instance_f32* pid)
 {
-    pid->_integralState = 0.0f;
+    pid->_integral_state = 0.0f;
 }

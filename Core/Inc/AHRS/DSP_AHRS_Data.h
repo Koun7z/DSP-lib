@@ -6,20 +6,20 @@
 
 typedef struct DSP_AHRS_DataInstance_f32
 {
-    DSP_Quaternion_f32 AttitudeEstimate;
+    DSP_Quaternion_f32 attitude_estimate;
 
-    float GyroData[3];
-    float GyroBias[3];
-    DSP_IIR_RT_Instance_f32* _gyroFilters;
+    float gyro_data[3];
+    float gyro_bias[3];
+    DSP_IIR_RT_Instance_f32* _gyro_filters;
 
-    float AccData[3];
-    float AccBias[3];
-    DSP_IIR_RT_Instance_f32* _accFilters;
+    float acc_data[3];
+    float acc_bias[3];
+    DSP_IIR_RT_Instance_f32* _acc_filters;
 
-    float MagData[3];
-    float MagBias[3];
-    float MagRef[3];
-    DSP_IIR_RT_Instance_f32* _magFilters;
+    float mag_data[3];
+    float mag_bias[3];
+    float mag_ref[3];
+    DSP_IIR_RT_Instance_f32* _mag_filters;
 } DSP_AHRS_DataInstance_f32;
 
 void DSP_AHRS_DataInit_f32(DSP_AHRS_DataInstance_f32* data);
@@ -56,23 +56,23 @@ void DSP_AHRS_AddMagFilters_f32(DSP_AHRS_DataInstance_f32* data, DSP_IIR_RT_Inst
 
 static inline void DSP_AHRS_UpdateGyroData_f32(DSP_AHRS_DataInstance_f32* data, const float gyroData[3])
 {
-    data->GyroData[0] = gyroData[0];
-    data->GyroData[1] = gyroData[1];
-    data->GyroData[2] = gyroData[2];
+    data->gyro_data[0] = gyroData[0];
+    data->gyro_data[1] = gyroData[1];
+    data->gyro_data[2] = gyroData[2];
 }
 
 static inline void DSP_AHRS_UpdateAccData_f32(DSP_AHRS_DataInstance_f32* data, const float accData[3])
 {
-    data->AccData[0] = accData[0];
-    data->AccData[1] = accData[1];
-    data->AccData[2] = accData[2];
+    data->acc_data[0] = accData[0];
+    data->acc_data[1] = accData[1];
+    data->acc_data[2] = accData[2];
 }
 
 static inline void DSP_AHRS_UpdateMagData_f32(DSP_AHRS_DataInstance_f32* data, const float magData[3])
 {
-    data->MagData[0] = magData[0];
-    data->MagData[1] = magData[1];
-    data->MagData[2] = magData[2];
+    data->mag_data[0] = magData[0];
+    data->mag_data[1] = magData[1];
+    data->mag_data[2] = magData[2];
 }
 
 void DSP_AHRS_SetGyroBias_f32(DSP_AHRS_DataInstance_f32* data, const float gyroBias[3]);
@@ -86,4 +86,5 @@ void DSP_AHRS_UpdateFilterGyroData_f32(DSP_AHRS_DataInstance_f32* data, const fl
 void DSP_AHRS_UpdateFilterAccData_f32(DSP_AHRS_DataInstance_f32* data, const float accData[3]);
 
 void DSP_AHRS_UpdateFilterMagData_f32(DSP_AHRS_DataInstance_f32* data, const float magData[3]);
+
 #endif  // DSP_ATTITUDE_COMMON_H

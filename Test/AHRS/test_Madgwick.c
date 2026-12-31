@@ -41,15 +41,15 @@ START_TEST(synth_data)
         DSP_AHRS_UpdateMagData_f32(&data, test_data[i].MagData);
 
         DSP_AHRS_Madgwick_UpdateIMU_f32(&madgwick_filter, &data, 0.01f);
-        fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,
-                data.AttitudeEstimate.k);
+        fprintf(fw, "%f,%f,%f,%f\n", data.attitude_estimate.r, data.attitude_estimate.i, data.attitude_estimate.j,
+                data.attitude_estimate.k);
 
         // With no noise in data, the filter should be able to track the reference almost perfectly.
         // Simple test if the filter at lest converges on the expected value.
-        float diff = fabsf(data.AttitudeEstimate.r - test_data[i].AttitudeReference.r)
-                   + fabsf(data.AttitudeEstimate.i - test_data[i].AttitudeReference.i)
-                   + fabsf(data.AttitudeEstimate.j - test_data[i].AttitudeReference.j)
-                   + fabsf(data.AttitudeEstimate.k - test_data[i].AttitudeReference.k);
+        float diff = fabsf(data.attitude_estimate.r - test_data[i].AttitudeReference.r)
+                   + fabsf(data.attitude_estimate.i - test_data[i].AttitudeReference.i)
+                   + fabsf(data.attitude_estimate.j - test_data[i].AttitudeReference.j)
+                   + fabsf(data.attitude_estimate.k - test_data[i].AttitudeReference.k);
         if(diff > 0.1f)
         {
             passed = false;
@@ -96,8 +96,8 @@ START_TEST(RepoIMU_data)
         DSP_AHRS_UpdateMagData_f32(&data, test_data[i].MagData);
 
         DSP_AHRS_Madgwick_UpdateIMU_f32(&madgwick_filter, &data, 0.01f);
-        fprintf(fw, "%f,%f,%f,%f\n", data.AttitudeEstimate.r, data.AttitudeEstimate.i, data.AttitudeEstimate.j,
-                data.AttitudeEstimate.k);
+        fprintf(fw, "%f,%f,%f,%f\n", data.attitude_estimate.r, data.attitude_estimate.i, data.attitude_estimate.j,
+                data.attitude_estimate.k);
     }
 
     free(test_data);
