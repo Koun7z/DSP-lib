@@ -118,6 +118,11 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_acc.k = g_pred[0] / sq_gk;
     }
 
+    if(delta_q_acc.r < 0.0f)
+    {
+        DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, -1.0f);
+    }
+
     // Simple adaptive gain
     float acc_gain = filter->acc_gain * dt
                    * DSP_AHRS_GainFactor_f32(acc_norm, filter->acc_cutoff_low, filter->acc_cutoff_high);
@@ -206,6 +211,12 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_acc.k = g_pred[0] / sq_gk;
     }
 
+    if(delta_q_acc.r < 0.0f)
+    {
+        DSP_QT_Scale_f32(&delta_q_acc, &delta_q_acc, -1.0f);
+    }
+
+
     // Simple adaptive gain
     float acc_gain = filter->acc_gain * dt
                    * DSP_AHRS_GainFactor_f32(acc_norm, filter->acc_cutoff_low, filter->acc_cutoff_high);
@@ -270,6 +281,12 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
         delta_q_mag.j = 0.0f;
         delta_q_mag.k = -sqrtf(gamma - l[0] * sq_gamma) / (sqrtf(2.0f) * sq_gamma);
     }
+
+    if(delta_q_mag.r < 0.0f)
+    {
+        DSP_QT_Scale_f32(&delta_q_mag, &delta_q_mag, -1.0f);
+    }
+
     const float mag_gain = filter->mag_gain * dt;
 
 #if !DSP_AHRS_AQUA_ENABLE_SLERP_BRANCH

@@ -29,9 +29,9 @@ static inline void ekf_bench_f(size_t cnt)
 
     for(size_t i = 0; i < cnt; i++)
     {
-        DSP_AHRS_UpdateGyroData_f32(&ekf_data, ekf_test_data->GyroData);
-        DSP_AHRS_UpdateAccData_f32(&ekf_data, ekf_test_data->AccData);
-        // DSP_AHRS_UpdateMagData_f32(&data, test_data->MagData);
+        DSP_AHRS_UpdateGyroData_f32(&ekf_data, ekf_test_data[i].GyroData);
+        DSP_AHRS_UpdateAccData_f32(&ekf_data, ekf_test_data[i].AccData);
+        // DSP_AHRS_UpdateMagData_f32(&ekf_data, ekf_test_data[i].MagData);
 
         DSP_AHRS_EKF_UpdateIMU_f32(&ekf_filter, &ekf_data, 0.01f);
     }
