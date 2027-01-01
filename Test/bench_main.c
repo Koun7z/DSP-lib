@@ -32,10 +32,11 @@ int main()
 
     printf("Smallest observed delta: %ld ns\n", min_delta);
 
-    test_mahony(5);
-    test_aqua(5);
-    test_madgwick(5);
-    test_ekf(5);
+    const char* input_path = "./Test/RepoIMU/TStick/TStick_Test02_Trial1.csv";
+    test_mahony(5, input_path);
+    test_aqua(5, input_path);
+    test_madgwick(5, input_path);
+    test_ekf(5, input_path);
 
     return 0;
 }

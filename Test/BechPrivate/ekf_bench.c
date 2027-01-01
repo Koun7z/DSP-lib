@@ -37,11 +37,9 @@ static inline void ekf_bench_f(size_t cnt)
     }
 }
 
-static inline int test_ekf(size_t count)
+static inline int test_ekf(size_t count, const char* input_path)
 {
     const size_t reps = 1000;
-
-    const char* input_path = "./Test/RepoIMU/TStick/TStick_Test02_Trial1.csv";
 
     char* full_path = get_full_path(input_path);
 

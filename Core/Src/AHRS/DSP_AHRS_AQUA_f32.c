@@ -6,6 +6,7 @@
 #include "DSP_AHRS_Config.h"
 
 #include "DSP_AHRS_Common.h"
+#include "DSP_Assert.h"
 #include "DSP_Vec3.h"
 
 #include <math.h>
@@ -66,6 +67,9 @@ void DSP_AHRS_AQUA_UpdateIMU_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
                                  DSP_AHRS_DataInstance_f32* data,
                                  const float dt)
 {
+    DSP_ASSERT(filter && data);
+    DSP_ASSERT(dt > 0.0f);
+
     float acc_data[3] = {
         data->acc_data[0] - data->acc_bias[0],
         data->acc_data[1] - data->acc_bias[1],
@@ -159,6 +163,9 @@ void DSP_AHRS_AQUA_UpdateMARG_f32(const DSP_AHRS_AQUA_Instance_f32* filter,
                                   DSP_AHRS_DataInstance_f32* data,
                                   const float dt)
 {
+    DSP_ASSERT(filter && data);
+    DSP_ASSERT(dt > 0.0f);
+
     float acc_data[3] = {
         data->acc_data[0] - data->acc_bias[0],
         data->acc_data[1] - data->acc_bias[1],
